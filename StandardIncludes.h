@@ -6,6 +6,8 @@
 #define NATIVE_XRES 2560
 #define NATIVE_YRES 1440
 
+#define GLM_ENABLE_EXPERIMENTAL
+
 #include <string>
 #include <vector>
 #include <iostream>
@@ -31,6 +33,9 @@
 #include <unistd.h>
 #define GetCurrentDir getcwd
 #endif
+
+#include <glm.hpp>
+#include <ext.hpp>
 
 using namespace std;
 

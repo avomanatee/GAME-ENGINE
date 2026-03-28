@@ -102,7 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)External\SDL3-devel-3.4.0-VC\SDL3-3.4.0\include;$(SolutionDir)External\SDL3_ttf-3.2.2\include;$(SolutionDir)External\SDL3_mixer\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)External\SDL3-devel-3.4.0-VC\SDL3-3.4.0\include;$(SolutionDir)External\SDL3_ttf-3.2.2\include;$(SolutionDir)External\SDL3_mixer\include;$(SolutionDir)External\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

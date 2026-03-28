@@ -160,21 +160,6 @@ void GameController::RunGame()
 		{
 			HandleInput(m_sdlEvent);
 		}
-
-		if (m_audio->GetMusic() != nullptr)
-		{
-			string musInfo = ("Music: Name - " + m_audio->GetMusicTitle());
-			musInfo += ("     Position - " + m_audio->MusicPosition() + "/" + m_audio->GetMusicLength()).c_str();
-			m_fArial20->Write(m_renderer->GetRenderer(), musInfo.c_str(), SDL_Color{ 0, 0, 255 }, { 50, 50 });
-		}
-		int count = 0;
-		for (auto const& effect : m_audio->GetEffects())
-		{
-			string effInfo = ("Effect: Name - " + effect->m_name);
-			m_fArial20->Write(m_renderer->GetRenderer(), effInfo.c_str(),
-				SDL_Color{ 255, 0, 0 }, { 50, 100 + count * 30 });
-			count++;
-		}
 		
 		m_wavDraw->DrawWave(m_effect->GetData(), m_renderer, m_zoomY);
 
