@@ -15,6 +15,8 @@ class AudioController;
 class SoundEffect;
 class Song;
 class WAVDraw;
+class Level;
+class Timing;
 
 class GameController : public Singleton<GameController>
 {
@@ -28,8 +30,8 @@ public:
 	void ShutDown();
 	void RunGame();
 	void HandleInput(SDL_Event _event);
-
-	static int m_levelNum;
+	SDL_Event GetEvent() { return m_sdlEvent; }
+	static int m_inputDir;
 
 private:
 	//Members
@@ -47,6 +49,7 @@ private:
 	WAVDraw* m_wavDraw;
 	float m_zoomY;
 	Timing* m_t;
+	Level* m_level;
 };
 
 

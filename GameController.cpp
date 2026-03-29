@@ -14,6 +14,8 @@
 #include "Song.h"
 #include "WavDraw.h"
 
+int GameController::m_inputDir = 0;
+
 GameController::GameController()
 {
 	m_sdlEvent = { };
@@ -27,6 +29,7 @@ GameController::GameController()
 	m_wavDraw = nullptr;
 	m_t = nullptr;
 	m_zoomY = 5;
+	m_level = nullptr;
 	srand(time(0)); //Set random seed for rand funciton to change
 }
 
@@ -48,6 +51,7 @@ void GameController::Initialize()
 	m_inputText = " ";
 	m_audio = &AudioController::Instance();
 	Level::Pool = new ObjectPool<Level>();
+	m_level = Level::Pool->GetResource();
 	SpriteSheet::Pool = new ObjectPool<SpriteSheet>();
 	SpriteAnim::Pool = new ObjectPool<SpriteAnim>();
 	Unit::Pool = new ObjectPool<Unit>();
@@ -66,36 +70,6 @@ void GameController::HandleInput(SDL_Event _event)
 	{
 		m_quit = true;
 	}
-
-	if (m_input->KB()->KeyUp(_event, SDLK_P))
-	{
-		m_audio->Play(m_effect);
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_SPACE))
-	{
-		m_audio->Play(m_song);
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_S))
-	{
-		m_audio->StopMusic();
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_D))
-	{
-		m_audio->PauseMusic();
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_F))
-	{
-		m_audio->ResumeMusic();
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_Y))
-	{
-		m_zoomY += 0.5f;
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_U))
-	{
-		m_zoomY -= 0.5f;
-	}
-		
 }
 
 void GameController::ShutDown()
@@ -106,13 +80,11 @@ void GameController::ShutDown()
 void GameController::RunGame()
 {
 	Initialize();
-	m_input->GP()->Detect();
-	m_gpInfo = m_input->GP()->ToString();
-	Level* level = Level::Pool->GetResource();
-	level->LevelOne();
+	m_level->LevelOne();
+
 	while (!m_quit)
 	{
-		m_renderer->SetDrawColor({ 255, 255, 255, 255 });
+		m_renderer->SetDrawColor({ 0, 0, 0, 255 });
 		m_renderer->ClearScreen();
 
 		while (SDL_PollEvent(&m_sdlEvent))
@@ -120,7 +92,8 @@ void GameController::RunGame()
 			HandleInput(m_sdlEvent);
 		}
 
-		level->Update(m_renderer, m_t);
+			m_level->Move(m_sdlEvent, m_input);
+			m_level->Update(m_renderer, m_t, GetEvent(), m_input);
 
 		
 		//Constant text

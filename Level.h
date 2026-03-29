@@ -8,6 +8,8 @@
 #include "TTFont.h"
 #include "Timing.h"
 #include "InputController.h"
+#include "Keyboard.h"
+#include "Mouse.h"
 
 class Level : public Resource
 {
@@ -22,10 +24,10 @@ public:
 	void ToString() override;
 	void AssignNonDefaultValues() override;
 	void LevelOne();
-	void Update(Renderer* _renderer, Timing* _t);
 	void ClearLevel();
 	void AutoSave(std::ostream& _stream);
-	void HandleInput();
+	void Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputController* _input);
+	void Move(SDL_Event _event, InputController* _input);
 
 	SDL_Color GetColor() { return m_mapColor; }
 
@@ -38,7 +40,10 @@ public:
 
 	//Members
 	static ObjectPool<Level>* Pool;
-
+	static bool up;
+	static bool down;
+	static bool left;
+	static bool right;
 private:
 	bool m_saved;
 	float m_currentTime;
@@ -51,7 +56,6 @@ private:
 	vector<Level*> m_levels;
 	TTFont* m_font;
 	InputController* m_input;
-	
 };
 
 

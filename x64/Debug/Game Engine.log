@@ -1,49 +1,11 @@
 ﻿          1 file(s) copied.
           1 file(s) copied.
           1 file(s) copied.
-  GameController.cpp
-C:\Users\avoma\source\repos\Game Engine\Game Engine\StackAllocator.h(14,46): warning C4244: 'return': conversion from '__int64' to 'int', possible loss of data
-  (compiling source file 'GameController.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(25,30): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
-  (compiling source file 'GameController.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(28,28): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
-  (compiling source file 'GameController.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\GameController.cpp(30,12): warning C4244: 'argument': conversion from 'time_t' to 'unsigned int', possible loss of data
   Level.cpp
 C:\Users\avoma\source\repos\Game Engine\Game Engine\StackAllocator.h(14,46): warning C4244: 'return': conversion from '__int64' to 'int', possible loss of data
   (compiling source file 'Level.cpp')
   
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(25,30): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
-  (compiling source file 'Level.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(28,28): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
-  (compiling source file 'Level.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Level.cpp(51,16): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Level.cpp(93,22): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Level.cpp(101,20): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-  Unit.cpp
-C:\Users\avoma\source\repos\Game Engine\Game Engine\StackAllocator.h(14,46): warning C4244: 'return': conversion from '__int64' to 'int', possible loss of data
-  (compiling source file 'Unit.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(25,30): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
-  (compiling source file 'Unit.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(28,28): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
-  (compiling source file 'Unit.cpp')
-  
-  main.cpp
-C:\Users\avoma\source\repos\Game Engine\Game Engine\StackAllocator.h(14,46): warning C4244: 'return': conversion from '__int64' to 'int', possible loss of data
-  (compiling source file 'main.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(25,30): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
-  (compiling source file 'main.cpp')
-  
-C:\Users\avoma\source\repos\Game Engine\Game Engine\Unit.h(28,28): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
-  (compiling source file 'main.cpp')
-  
-  Generating Code...
+C:\Users\avoma\source\repos\Game Engine\Game Engine\Level.cpp(60,16): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\avoma\source\repos\Game Engine\Game Engine\Level.cpp(102,22): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\avoma\source\repos\Game Engine\Game Engine\Level.cpp(110,20): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
   Game Engine.vcxproj -> C:\Users\avoma\source\repos\Game Engine\x64\Debug\Game Engine.exe

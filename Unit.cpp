@@ -47,15 +47,13 @@ void Unit::ToString()
 
 glm::mat4 Unit::Translate(glm::vec4 _position, glm::vec3 _translation)
 {
-	glm::mat4 matrix = glm::mat4(1.0f);
 	return glm::translate(m_transformer, _translation);
-	
 }
 
-glm::mat4 Unit::Rotate(glm::vec3 _point, float _angle)
+glm::mat4 Unit::Rotate(glm::vec3 _point, float _angle, glm::vec3 axis)
 {
 	glm::mat4 p1 = glm::translate(m_transformer, -(_point));
-	glm::mat4 r = glm::rotate(glm::mat4(1), _angle, { 0,0,1 });
+	glm::mat4 r = glm::rotate(glm::mat4(1), _angle, axis);
 	glm::mat4 p2 = glm::translate(m_transformer, _point);
 	return p2 * r * p1;
 }
@@ -70,4 +68,19 @@ glm::mat4 Unit::Scale(glm::vec4 _position, glm::vec3 _scale)
 void Unit::ReleaseResource()
 {
 	m_sprite->ReleaseAnimations();
+}
+
+void Unit::SetPos(glm::vec4 _pos, float _deltaTime)
+{
+	float step = m_moveSpeed * _deltaTime;
+	
+	if (glm::distance(m_position, _pos)  >= step)
+	{
+		cout << "wo" << endl;
+		m_position = _pos;
+	}
+	else 
+	{
+		m_position += step;
+	}
 }
