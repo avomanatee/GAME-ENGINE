@@ -7,7 +7,7 @@
 #include "Renderer.h"
 #include "TTFont.h"
 #include "Timing.h"
-
+#include "RenderTarget.h"
 class TTFont;
 class Renderer;	
 class InputController;
@@ -17,6 +17,7 @@ class Song;
 class WAVDraw;
 class Level;
 class Timing;
+class RenderTarget;
 
 class GameController : public Singleton<GameController>
 {
@@ -50,6 +51,7 @@ private:
 	float m_zoomY;
 	Timing* m_t;
 	Level* m_level;
+	RenderTarget* m_rt;
 };
 
 

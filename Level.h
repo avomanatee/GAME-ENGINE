@@ -10,6 +10,7 @@
 #include "InputController.h"
 #include "Keyboard.h"
 #include "Mouse.h"
+#include "RenderTarget.h"
 
 class Level : public Resource
 {
@@ -26,8 +27,7 @@ public:
 	void LevelOne();
 	void ClearLevel();
 	void AutoSave(std::ostream& _stream);
-	void Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputController* _input);
-	void Move(SDL_Event _event, InputController* _input);
+	void Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputController* _input, RenderTarget* _rt);
 
 	SDL_Color GetColor() { return m_mapColor; }
 
@@ -54,8 +54,6 @@ private:
 	vector<Unit*> m_players;
 	vector<Unit*> m_enemies;
 	vector<Level*> m_levels;
-	TTFont* m_font;
-	InputController* m_input;
 };
 
 

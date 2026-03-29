@@ -1,7 +1,5 @@
 #include "Level.h"
-#include "InputController.h"
-#include "Keyboard.h"
-#include "GameController.h"
+
 
 bool Level::up = false;
 bool Level::down = false;
@@ -21,17 +19,12 @@ Level::Level()
 	m_players.clear();
 	m_enemies.clear();
 	m_mapColor = {};
-	m_font = new TTFont();
-	m_font->Initialize(20);
-	m_input = nullptr;
 }
 
 Level::~Level()
 {
 	m_players.clear();
 	m_enemies.clear();
-	m_font->ShutDown();
-	delete m_font;
 }
 
 void Level::AssignNonDefaultValues()
@@ -44,23 +37,22 @@ void Level::AssignNonDefaultValues()
 
 void Level::LevelOne()
 {
-	SystemParametersInfo(SPI_SETKEYBOARDDELAY, 1, 0, 0);
 	m_mapColor = { 128,128,128, 255 };
 
 	Unit* unit = Unit::Pool->GetResource();
 	unit->AssignNonDefaultValues();
 	unit->SetPos({0,0,0,1});
 	unit->SetMoveSpeed(100);
-	glm::mat4 temp = unit->Translate({ 100,100,0,1 }, { 100,100,0 });
+	glm::mat4 temp = unit->Translate({ 100,100,0 });
 	glm::vec4 vec = temp * unit->GetPos();
 	unit->SetPos(vec);
 	m_players.push_back(unit);
 	for (int count = 0; count < 10; count++)
 	{
-		float ranNum = 30 + rand() % 120;
+		float ranNum = 50 + rand() % 150;
 		Unit* unit = Unit::Pool->GetResource();
 		unit->AssignNonDefaultValues();
-		unit->SetPos({ ranNum,ranNum,0,0 });
+		unit->SetPos({ranNum, ranNum,0,0 });
 		m_enemies.push_back(unit);
 	}
 }
@@ -171,31 +163,51 @@ void Level::ToString()
 	Resource::ToString();
 }
 
-void Level::Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputController* _input)
+void Level::Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputController* _input, RenderTarget* _rt)
 {
 	_t->Tick();
 	_renderer->SetDrawColor(m_mapColor);
 	m_currentTime += _t->GetDeltaTime();
 	//LEVEL
 	//Player updates
+	Unit* player = m_players.back();
+	SpriteSheet* sprite = player->GetSprite();
+	SDL_Texture* texture = _renderer->GetSDLTexture(sprite); //get sdl texture to change colour
+	glm::vec4 pos = player->GetPos();
+
 	for (int count = 0; count < m_players.size(); count++)
 	{
-		Unit* player = m_players[count];
-		SpriteSheet* sprite = player->GetSprite();
-		glm::vec4 pos = player->GetPos();
+		SDL_SetTextureColorMod(texture, 0, 0, 255);
 		if (!up && !down && !left && !right)
 		{
-			_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, 0);
+			if (player->GetLook().x > 0)
+			{
+				_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, player->GetAngle(), SDL_FLIP_VERTICAL);
+			}
+			else
+			{
+				_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, player->GetAngle(), SDL_FLIP_HORIZONTAL_AND_VERTICAL);
+			}
 		}
 		else
 		{
-			_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, 0);
+			if (player->GetLook().x > 0)
+			{
+				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, player->GetAngle(), SDL_FLIP_VERTICAL);
+			}
+			else
+			{
+				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, player->GetAngle(), SDL_FLIP_HORIZONTAL_AND_VERTICAL);
+			}
+
+
 		}
 	}
 
 	if (_input->KB()->GetKeyStates()[SDL_SCANCODE_LEFT])
 	{
 		left = true;
+		player->SetLook({ -1,0,0 });
 	}
 	else
 	{
@@ -204,6 +216,8 @@ void Level::Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputContr
 	if (_input->KB()->GetKeyStates()[SDL_SCANCODE_RIGHT])
 	{
 		right = true;
+		player->SetLook({ 1,0,0 });
+
 	}
 	else
 	{
@@ -228,167 +242,85 @@ void Level::Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputContr
 
 	if (up)
 	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
+		glm::vec4 pos = player->GetPos(); //get position every time so it has the most up to date posiition
+		glm::mat4 translation = player->Translate({ 0,-player->GetMoveSpeed() * _t->GetDeltaTime(),0 });
+		glm::vec4 newPos = translation * pos;
 
-			glm::mat4 translation = player->Translate(pos, { 0,-player->GetMoveSpeed() * _t->GetDeltaTime(),0 });
-			glm::vec4 newPos = translation * pos;
+		player->SetPos(newPos);
 
-			player->SetPos(newPos);
-			
-		}
 	}
 	if (down)
 	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
+		glm::vec4 pos = player->GetPos();
+		glm::mat4 translation = player->Translate({ 0,player->GetMoveSpeed() * _t->GetDeltaTime(),0 });
+		glm::vec4 newPos = translation * pos;
 
-			glm::mat4 translation = player->Translate(pos, { 0,player->GetMoveSpeed() * _t->GetDeltaTime(),0});
-			glm::vec4 newPos = translation * pos;
-
-			player->SetPos(newPos);
-
-		}
+		player->SetPos(newPos);
 	}
 	if (left)
 	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
+		glm::vec4 pos = player->GetPos();
+		glm::mat4 translation = player->Translate({ -player->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
 
-			glm::mat4 translation = player->Translate(pos, { -player->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
-
-			glm::vec4 newPos = translation * pos;
-			player->SetPos(newPos);
-
-
-		}
+		glm::vec4 newPos = translation * pos;
+		player->SetPos(newPos);
 	}
 	if (right)
 	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
+		glm::vec4 pos = player->GetPos();
+		glm::mat4 translation = player->Translate({ player->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
+		glm::vec4 newPos = (translation * pos);
+		player->SetPos(newPos);
 
-			glm::mat4 translation = player->Translate(pos, { player->GetMoveSpeed() * _t->GetDeltaTime(),0,0});
-			cout << player->GetMoveSpeed() << endl;
-			glm::vec4 newPos = (translation * pos);
-
-			player->SetPos(newPos);
-
-		}
 	}
 		//~Player updates
 
 		//Enemy updates
-
 		//~LEVEL
+	for (int count = 0; count < 1; count++)
+	{
+		Unit* enemy = m_enemies[count];
+		SpriteSheet* sprite = enemy->GetSprite();
+		SDL_Texture* texture = _renderer->GetSDLTexture(sprite);
+		glm::vec4 pos = enemy->GetPos();
+
+		SDL_SetTextureColorMod(texture, 0, 255, 0);
+
+		_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69, 44 }, enemy->GetAngle(), SDL_FLIP_VERTICAL);
+
+		glm::vec3 _player = { player->GetPos().x, player->GetPos().y, 0};
+		glm::vec3 dir = _player - glm::vec3{enemy->GetPos().x, enemy->GetPos().y, 0};
+		glm::vec3 down = enemy->GetDown() - pos;
+
+		glm::vec3 vec1 = glm::normalize(dir);
+		glm::vec3 vec2 = glm::normalize(down);
+
+		float dot = glm::dot(vec1, vec2);
+		double rad = glm::atan(dot);
+		double deg = glm::degrees(rad);
+		cout << dot << endl;
+
+		if (dot > 0) // acute angle
+		{
+			enemy->SetAngle(deg);
+		}
+		if (dot == 0)
+		{
+			enemy->SetAngle(0);
+		}
+		if (dot < 0)
+		{
+			enemy->SetAngle(deg);
+		}
+
+		_renderer->SetDrawColor(SDL_Color{ 0,255,0 });
+		_renderer->RenderLine(SDL_FRect{ pos.x, pos.y, dir.x, dir.y });
+
+			//double deg = glm::degrees(glm::acos(dot));
+			//cout << deg << endl;
+			//enemy->SetAngle(deg);
+
+	}
 }
 
-void Level::Move(SDL_Event _event, InputController* _input)
-{/*
-	if (_input->KB()->GetKeyStates()[SDL_SCANCODE_LEFT])
-	{
-		left = true;
-	}
-	else
-	{
-		left = false;
-	}
-	if (_input->KB()->GetKeyStates()[SDL_SCANCODE_RIGHT])
-	{
-		right = true;
-	}
-	else
-	{
-		right = false;
-	}
-	if (_input->KB()->GetKeyStates()[SDL_SCANCODE_UP])
-	{
-		up = true;
-	}
-	else
-	{
-		up = false;
-	}
-	if (_input->KB()->GetKeyStates()[SDL_SCANCODE_DOWN])
-	{
-		down = true;
-	}
-	else
-	{
-		down = false;
-	}
-
-	if (up)
-	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
-
-			glm::mat4 translation = player->Translate(pos, { -1.0f,0,0 });
-			glm::vec4 newPos = translation * pos;
-
-			player->SetPos(newPos);
-		}
-	}
-	if (down)
-	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
-
-			glm::mat4 translation = player->Translate(pos, { -1.0f,0,0 });
-			glm::vec4 newPos = translation * pos;
-
-			player->SetPos(newPos);
-		}
-	}
-	if (left)
-	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
-
-			glm::mat4 translation = player->Translate(pos, { -1.0f,0,0 });
-			glm::vec4 newPos = translation * pos;
-
-			player->SetPos(newPos);
-
-		}
-	}
-	if (right)
-	{
-		for (int count = 0; count < m_players.size(); count++) //clean later this is gross 
-		{
-			Unit* player = m_players[count];
-			SpriteSheet* sprite = player->GetSprite();
-			glm::vec4 pos = player->GetPos();
-
-			glm::mat4 translation = player->Translate(pos, { 1.0f,0,0 });
-			glm::vec4 newPos = (translation * pos);
-
-			player->SetPos(newPos);
-
-		}
-	}
-	
-	*/
-}
 

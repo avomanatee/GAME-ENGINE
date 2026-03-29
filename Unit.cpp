@@ -8,6 +8,10 @@ Unit::Unit()
 	m_sprite = nullptr;
 	m_transformer = glm::mat4(1.0f);
 	m_position = { 0, 0, 0, 1 };
+	m_angle = 0;
+	m_moveSpeed = 0;
+	m_lookDir = { 0, 0, 0 };
+	m_down = { 0, 0, 0, 1 };
 }
 
 Unit::~Unit()
@@ -45,20 +49,20 @@ void Unit::ToString()
 	Resource::ToString();
 }
 
-glm::mat4 Unit::Translate(glm::vec4 _position, glm::vec3 _translation)
+glm::mat4 Unit::Translate(glm::vec3 _translation)
 {
-	return glm::translate(m_transformer, _translation);
+	return glm::translate(glm::mat4(1.0f), _translation);
 }
 
 glm::mat4 Unit::Rotate(glm::vec3 _point, float _angle, glm::vec3 axis)
 {
-	glm::mat4 p1 = glm::translate(m_transformer, -(_point));
-	glm::mat4 r = glm::rotate(glm::mat4(1), _angle, axis);
-	glm::mat4 p2 = glm::translate(m_transformer, _point);
+	glm::mat4 p1 = glm::translate(glm::mat4(1.0f), -(_point));
+	glm::mat4 r = glm::rotate(glm::mat4(1.0f), _angle, axis);
+	glm::mat4 p2 = glm::translate(glm::mat4(1.0f), _point);
 	return p2 * r * p1;
 }
 
-glm::mat4 Unit::Scale(glm::vec4 _position, glm::vec3 _scale)
+glm::mat4 Unit::Scale(glm::vec3 _scale)
 {
 	glm::mat4 matrix = glm::mat4(1.0f);
 	return glm::scale(matrix, _scale);

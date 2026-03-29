@@ -13,7 +13,6 @@
 #include "SoundEffect.h"
 #include "Song.h"
 #include "WavDraw.h"
-
 int GameController::m_inputDir = 0;
 
 GameController::GameController()
@@ -30,6 +29,7 @@ GameController::GameController()
 	m_t = nullptr;
 	m_zoomY = 5;
 	m_level = nullptr;
+	m_rt = nullptr;
 	srand(time(0)); //Set random seed for rand funciton to change
 }
 
@@ -40,10 +40,12 @@ GameController::~GameController()
 
 void GameController::Initialize()
 {
+	m_rt = nullptr;
 	m_t = &Timing::Instance();
 	AssetController::Instance().Initialize(10000000);
 	m_renderer = &Renderer::Instance();
 	m_renderer->Initialize();
+	m_rt = new RenderTarget();
 	m_input = &InputController::Instance();
 	m_input->Initialize(m_renderer->GetWindow());
 	m_fArial20 = new TTFont();
@@ -84,7 +86,7 @@ void GameController::RunGame()
 
 	while (!m_quit)
 	{
-		m_renderer->SetDrawColor({ 0, 0, 0, 255 });
+		m_renderer->SetDrawColor({ 255, 255, 255, 255 });
 		m_renderer->ClearScreen();
 
 		while (SDL_PollEvent(&m_sdlEvent))
@@ -92,9 +94,7 @@ void GameController::RunGame()
 			HandleInput(m_sdlEvent);
 		}
 
-			m_level->Move(m_sdlEvent, m_input);
-			m_level->Update(m_renderer, m_t, GetEvent(), m_input);
-
+			m_level->Update(m_renderer, m_t, GetEvent(), m_input, m_rt);
 		
 		//Constant text
 		string instructions = "[D]ecrease speed [I]ncrease speed [S]ave [L]oad [ESC] Quit";
