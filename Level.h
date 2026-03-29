@@ -7,6 +7,7 @@
 #include "Renderer.h"
 #include "TTFont.h"
 #include "Timing.h"
+#include "InputController.h"
 
 class Level : public Resource
 {
@@ -21,10 +22,10 @@ public:
 	void ToString() override;
 	void AssignNonDefaultValues() override;
 	void LevelOne();
-	void LevelTwo(std::istream& _stream);
-	void Update(Renderer* _renderer, Timing* _t, int& _levelNum);
+	void Update(Renderer* _renderer, Timing* _t);
 	void ClearLevel();
 	void AutoSave(std::ostream& _stream);
+	void HandleInput();
 
 	SDL_Color GetColor() { return m_mapColor; }
 
@@ -45,10 +46,11 @@ private:
 	int m_mapSizeY;
 	SDL_Color m_mapColor;
 	float m_gameTime;
-	vector<SpriteSheet*> m_sprites;
-	vector<SpriteSheet*> m_rocks;
+	vector<Unit*> m_players;
+	vector<Unit*> m_enemies;
 	vector<Level*> m_levels;
 	TTFont* m_font;
+	InputController* m_input;
 	
 };
 

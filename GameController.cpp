@@ -25,7 +25,9 @@ GameController::GameController()
 	m_effect = nullptr;
 	m_song = nullptr;
 	m_wavDraw = nullptr;
+	m_t = nullptr;
 	m_zoomY = 5;
+	srand(time(0)); //Set random seed for rand funciton to change
 }
 
 GameController::~GameController()
@@ -35,6 +37,7 @@ GameController::~GameController()
 
 void GameController::Initialize()
 {
+	m_t = &Timing::Instance();
 	AssetController::Instance().Initialize(10000000);
 	m_renderer = &Renderer::Instance();
 	m_renderer->Initialize();
@@ -44,6 +47,10 @@ void GameController::Initialize()
 	m_fArial20->Initialize(20);
 	m_inputText = " ";
 	m_audio = &AudioController::Instance();
+	Level::Pool = new ObjectPool<Level>();
+	SpriteSheet::Pool = new ObjectPool<SpriteSheet>();
+	SpriteAnim::Pool = new ObjectPool<SpriteAnim>();
+	Unit::Pool = new ObjectPool<Unit>();
 	m_effect = m_audio->LoadEffect("../Assets/Audio/Effects/Whoosh.wav");
 	m_song = m_audio->LoadSong("../Assets/Audio/Music/Track1.mp3");
 	m_wavDraw = new WAVDraw();
@@ -88,55 +95,6 @@ void GameController::HandleInput(SDL_Event _event)
 	{
 		m_zoomY -= 0.5f;
 	}
-	/*
-	else if ((temp = m_input->KB()->TextInput(_event)) != "")
-	{
-		m_inputText += temp;
-	}
-	else if (m_input->KB()->KeyUp(m_sdlEvent, SDLK_RETURN))
-	{
-		m_inputText = " ";
-	}
-
-	m_keyStates = "Current Keys Down : ";
-	if (m_input->KB()->GetKeyStates()[SDL_SCANCODE_W])
-	{
-		m_keyStates += "W ";
-	}
-	if (m_input->KB()->GetKeyStates()[SDL_SCANCODE_S])
-	{
-		m_keyStates += "S ";
-	}
-	//mouse input
-	if (m_input->MS()->LDown())
-	{
-		m_keyStates += "Left Mouse ";
-	}
-	if (m_input->MS()->RDown())
-	{
-		m_keyStates += "Right Mouse ";
-	}
-	if (m_input->MS()->MDown())
-	{
-		m_keyStates += "Middle Mouse ";
-	}
-	//gamepad info
-	if ((m_input->GP()->Added(_event)) || (m_input->GP()->Removed(_event)))
-	{
-		m_gpInfo = m_input->GP()->ToString();
-	}
-
-	for (GamepadInfo* gp : m_input->GP()->GetGamepads())
-	{
-		if ((gp->ButtonDown(_event) != SDL_GAMEPAD_BUTTON_INVALID) ||
-			(gp->ButtonUp(_event) != SDL_GAMEPAD_BUTTON_INVALID) || 
-			(gp->ProcessMotion(_event)))
-		{
-			m_gpInfo = m_input->GP()->ToString();
-		}
-	}
-*/
-
 		
 }
 
@@ -150,7 +108,8 @@ void GameController::RunGame()
 	Initialize();
 	m_input->GP()->Detect();
 	m_gpInfo = m_input->GP()->ToString();
-
+	Level* level = Level::Pool->GetResource();
+	level->LevelOne();
 	while (!m_quit)
 	{
 		m_renderer->SetDrawColor({ 255, 255, 255, 255 });
@@ -160,8 +119,13 @@ void GameController::RunGame()
 		{
 			HandleInput(m_sdlEvent);
 		}
+
+		level->Update(m_renderer, m_t);
+
 		
-		m_wavDraw->DrawWave(m_effect->GetData(), m_renderer, m_zoomY);
+		//Constant text
+		string instructions = "[D]ecrease speed [I]ncrease speed [S]ave [L]oad [ESC] Quit";
+		m_fArial20->Write(m_renderer->GetRenderer(), instructions.c_str(), SDL_Color{0,0,255}, SDL_Point{10, 10});
 
 		SDL_RenderPresent(m_renderer->GetRenderer());
 	}

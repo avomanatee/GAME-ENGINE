@@ -8,10 +8,7 @@ SpriteSheet::SpriteSheet()
 	m_columns = 0;
 	m_clipSizeX = 0;
 	m_clipSizeY = 0;
-	m_xPos = 0;
-	m_yPos = 0;
-	m_moveSpeedX = 0;
-	m_touching = false;
+
 }
 
 SpriteSheet::~SpriteSheet()
@@ -58,10 +55,6 @@ void SpriteSheet::Serialize(std::ostream& _stream)
 	_stream.write(reinterpret_cast<char*>(&m_columns), sizeof(m_columns));
 	_stream.write(reinterpret_cast<char*>(&m_clipSizeX), sizeof(m_clipSizeX));
 	_stream.write(reinterpret_cast<char*>(&m_clipSizeY), sizeof(m_clipSizeY));
-	_stream.write(reinterpret_cast<char*>(&m_xPos), sizeof(m_xPos));
-	_stream.write(reinterpret_cast<char*>(&m_moveSpeedX), sizeof(m_moveSpeedX));
-	_stream.write(reinterpret_cast<char*>(&m_yPos), sizeof(m_yPos));
-	_stream.write(reinterpret_cast<char*>(&m_touching), sizeof(m_touching));
 
 	int count = m_animations.size();
 	_stream.write(reinterpret_cast<char*>(&count), sizeof(count));
@@ -80,10 +73,6 @@ void SpriteSheet::Deserialize(std::istream& _stream)
 	_stream.read(reinterpret_cast<char*>(&m_columns), sizeof(m_columns));
 	_stream.read(reinterpret_cast<char*>(&m_clipSizeX), sizeof(m_clipSizeX));
 	_stream.read(reinterpret_cast<char*>(&m_clipSizeY), sizeof(m_clipSizeY));
-	_stream.read(reinterpret_cast<char*>(&m_xPos), sizeof(m_xPos));
-	_stream.read(reinterpret_cast<char*>(&m_moveSpeedX), sizeof(m_moveSpeedX));
-	_stream.read(reinterpret_cast<char*>(&m_yPos), sizeof(m_yPos));
-	_stream.read(reinterpret_cast<char*>(&m_touching), sizeof(m_touching));
 
 	int count;
 	_stream.read(reinterpret_cast<char*>(&count), sizeof(count));

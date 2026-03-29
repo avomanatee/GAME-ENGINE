@@ -6,6 +6,8 @@ ObjectPool<Unit>* Unit::Pool = nullptr;
 Unit::Unit()
 {
 	m_sprite = nullptr;
+	m_transformer = glm::mat4(1.0f);
+	m_position = { 0, 0, 0, 1 };
 }
 
 Unit::~Unit()
@@ -15,12 +17,12 @@ Unit::~Unit()
 
 void Unit::AssignNonDefaultValues()
 {
-
 	m_sprite = SpriteSheet::Pool->GetResource();
 	m_sprite->Load("../Assets/Textures/Warrior.tga");
 	m_sprite->SetSize(17, 6, 69, 44);
-	m_sprite->AddAnimation(ANIM_DEATH, 26, 11, 6.0f); //Death clip start = 26, clip count = 11
+	m_sprite->AddAnimation(ANIM_DEATH, 26, 11, 6.0f);
 	m_sprite->AddAnimation(ANIM_RUN, 6, 8, 8.0f);
+	m_sprite->AddAnimation(ANIM_IDLE, 0, 6, 8.0f);
 	Resource::AssignNonDefaultValues();
 }
 
@@ -43,3 +45,29 @@ void Unit::ToString()
 	Resource::ToString();
 }
 
+glm::mat4 Unit::Translate(glm::vec4 _position, glm::vec3 _translation)
+{
+	glm::mat4 matrix = glm::mat4(1.0f);
+	return glm::translate(m_transformer, _translation);
+	
+}
+
+glm::mat4 Unit::Rotate(glm::vec3 _point, float _angle)
+{
+	glm::mat4 p1 = glm::translate(m_transformer, -(_point));
+	glm::mat4 r = glm::rotate(glm::mat4(1), _angle, { 0,0,1 });
+	glm::mat4 p2 = glm::translate(m_transformer, _point);
+	return p2 * r * p1;
+}
+
+glm::mat4 Unit::Scale(glm::vec4 _position, glm::vec3 _scale)
+{
+	glm::mat4 matrix = glm::mat4(1.0f);
+	return glm::scale(matrix, _scale);
+	
+}
+
+void Unit::ReleaseResource()
+{
+	m_sprite->ReleaseAnimations();
+}

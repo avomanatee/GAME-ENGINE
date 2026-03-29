@@ -34,7 +34,7 @@ public:
 	void RenderFillRectangle(SDL_FRect _rect);
 	void RenderTexture(Texture* _texture, SDL_Point _point);
 	void RenderTexture(Texture* _texture, SDL_FRect* _rect); //Renders a texture inside this rect, and scales the texture to fit the rect.
-	void RenderTexture(Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect);
+	void RenderTexture(Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect, double _angle);
 	void RenderTexture(SDL_Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect, double _angle);
 	void ShutDown();
 

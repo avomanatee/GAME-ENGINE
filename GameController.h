@@ -2,7 +2,11 @@
 #define GAME_CONTROLLER_H
 
 #include "StandardIncludes.h"
-
+#include "Resource.h"
+#include "Unit.h"
+#include "Renderer.h"
+#include "TTFont.h"
+#include "Timing.h"
 
 class TTFont;
 class Renderer;	
@@ -42,6 +46,7 @@ private:
 	Song* m_song;
 	WAVDraw* m_wavDraw;
 	float m_zoomY;
+	Timing* m_t;
 };
 
 

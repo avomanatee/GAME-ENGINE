@@ -40,18 +40,6 @@ public:
 	SDL_FRect Update(AnimationNames _name, float _deltaTime);
 	int GetCurrentClip(AnimationNames _name);
 	void ReleaseAnimations();
-
-	//New Accessors
-	void SetMoveSpeedX(float _moveSpeedX) { m_moveSpeedX = _moveSpeedX; }
-	int GetMoveSpeedX() { return m_moveSpeedX; }
-	
-	float GetX() { return m_xPos; }
-	void SetX(float _x) { m_xPos = _x; }
-	float GetY() { return m_yPos; }
-	void SetY(float _y) { m_yPos = _y; }
-	
-	void SetTouching(bool _touching) { m_touching = _touching; }
-	bool GetTouching() { return m_touching; }
 	
 	int GetEndClip(AnimationNames _name);
 
@@ -64,10 +52,7 @@ private:
 	byte m_clipSizeX;
 	byte m_clipSizeY;
 	map<AnimationNames, SpriteAnim*> m_animations;
-	float m_moveSpeedX;
-	float m_xPos;
-	float m_yPos;
-	bool m_touching;
+
 };
 
 
