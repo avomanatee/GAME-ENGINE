@@ -1,6 +1,5 @@
-#ifndef SPRITESANIM_H
+#ifndef SPRITEANIM_H
 #define SPRITEANIM_H
-
 
 #include "Resource.h"
 
@@ -23,6 +22,7 @@ public:
 	void ClearMemory();
 	void Create(short _clipStart, short _clipCount, float _clipSpeed);
 	void Update(float _deltaTime);
+	void Reset();
 
 	//Members
 	static ObjectPool<SpriteAnim>* Pool;

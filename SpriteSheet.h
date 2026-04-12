@@ -20,7 +20,8 @@ enum AnimationNames
 	ANIM_DASH,
 	ANIM_DASH_ATTACK,
 	ANIM_SLIDE,
-	ANIM_LADDER_GRAB
+	ANIM_LADDER_GRAB,
+	ANIM_SMOKE_RISE
 };
 
 class SpriteSheet : public Texture
@@ -38,7 +39,9 @@ public:
 	void SetSize(byte _rows, byte _columns, byte _clipSizeX, byte _clipSizeY);
 	void AddAnimation(AnimationNames _name, short _clipStart, short _clipCount, float _clipSpeed);
 	SDL_FRect Update(AnimationNames _name, float _deltaTime);
+	void Update(AnimationNames _name, float _deltaTime, SDL_FRect* _rect);
 	int GetCurrentClip(AnimationNames _name);
+	void ResetCurrentClip(AnimationNames _name);
 	void ReleaseAnimations();
 
 	//New Accessors
@@ -58,16 +61,20 @@ public:
 	//Members
 	static ObjectPool<SpriteSheet>* Pool;
 
-private:
 	byte m_rows;
 	byte m_columns;
 	byte m_clipSizeX;
 	byte m_clipSizeY;
 	map<AnimationNames, SpriteAnim*> m_animations;
+<<<<<<< Updated upstream
 	float m_moveSpeedX;
 	float m_xPos;
 	float m_yPos;
 	bool m_touching;
+=======
+private:
+
+>>>>>>> Stashed changes
 };
 
 

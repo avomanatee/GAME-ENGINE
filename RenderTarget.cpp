@@ -46,6 +46,5 @@ void RenderTarget::Render(float _deltaTime)
 	float yRes = NATIVE_YRES;
 	Renderer::Instance().RenderTexture(m_texture,
 		SDL_FRect{ 0, NATIVE_YRES - yRes, xRes, yRes },
-		SDL_FRect{ 0, 0, (float)ws.x, (float)ws.y },
-		m_rotation);
+		SDL_FRect{ 0, 0, (float)ws.x, (float)ws.y });
 }

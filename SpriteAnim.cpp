@@ -12,6 +12,11 @@ SpriteAnim::~SpriteAnim()
 
 }
 
+void SpriteAnim::Reset()
+{
+	m_clipCurrent = m_clipStart;
+}
+
 void SpriteAnim::Create(short _clipStart, short _clipCount, float _clipSpeed)
 {
 	m_clipStart = _clipStart;
@@ -35,7 +40,7 @@ void SpriteAnim::Update(float _deltaTime)
 	m_clipCurrent += m_clipSpeed * _deltaTime;
 	if (m_clipCurrent > m_clipEnd)
 	{
-		m_clipCurrent = m_clipStart;
+		Reset();
 	}
 }
 

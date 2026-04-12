@@ -2,15 +2,27 @@
 #define GAME_CONTROLLER_H
 
 #include "StandardIncludes.h"
+<<<<<<< Updated upstream
 
+=======
+#include "SpriteSheet.h"
+>>>>>>> Stashed changes
 
 class TTFont;
 class Renderer;	
 class InputController;
 class AudioController;
+<<<<<<< Updated upstream
 class SoundEffect;
 class Song;
 class WAVDraw;
+=======
+class Timing;
+class RenderTarget;
+class PhysicsController;
+class Hero;
+
+>>>>>>> Stashed changes
 
 class GameController : public Singleton<GameController>
 {
@@ -38,10 +50,17 @@ private:
 	string m_keyStates;
 	string m_gpInfo;
 	AudioController* m_audio;
-	SoundEffect* m_effect;
-	Song* m_song;
-	WAVDraw* m_wavDraw;
 	float m_zoomY;
+<<<<<<< Updated upstream
+=======
+	Timing* m_t;
+	RenderTarget* m_rt;
+	PhysicsController* m_physics;
+	SpriteSheet* m_fire;
+	SpriteSheet* m_smoke;
+	SpriteSheet* m_circle;
+	Hero* m_hero;
+>>>>>>> Stashed changes
 };
 
 

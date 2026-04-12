@@ -142,20 +142,40 @@ void Renderer::RenderTexture(Texture* _texture, SDL_FRect* _rect)
 		nullptr, _rect, 0, nullptr, SDL_FLIP_VERTICAL) >= 0), "Could not render texture");
 }
 
+<<<<<<< Updated upstream
 void Renderer::RenderTexture(Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect)
+=======
+void Renderer::RenderTexture(Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect, double _angle, SDL_FlipMode flip, int _alpha)
+>>>>>>> Stashed changes
 {
+	SDL_Texture* tex = GetSDLTexture(_texture);
+	SDL_SetTextureAlphaMod(tex, _alpha);
 	_srcRect.y = _texture->GetImageInfo()->Height - _srcRect.y - _srcRect.h; //invert y axis for SDL coordinate system (top left is origin)
+<<<<<<< Updated upstream
 	M_ASSERT((SDL_RenderTextureRotated(m_renderer, GetSDLTexture(_texture),
 		&_srcRect, &_destRect, 0, nullptr, SDL_FLIP_VERTICAL) >= 0), "Could not render texture");
+=======
+	M_ASSERT((SDL_RenderTextureRotated(m_renderer, tex,
+		&_srcRect, &_destRect, _angle, nullptr, flip) >= 0), "Could not render texture");
+>>>>>>> Stashed changes
 }
 
-void Renderer::RenderTexture(SDL_Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect, double _angle)
+void Renderer::RenderTexture(Texture* _texture, SDL_FRect* _srcRect, SDL_FRect _destRect, double _angle, SDL_FlipMode flip, int _alpha)
+{
+	SDL_Texture* tex = GetSDLTexture(_texture);
+	SDL_SetTextureAlphaMod(tex, _alpha);
+	_srcRect->y = _texture->GetImageInfo()->Height - _srcRect->y - _srcRect->h; //invert y axis for SDL coordinate system (top left is origin)
+	M_ASSERT((SDL_RenderTextureRotated(m_renderer, tex,
+		_srcRect, &_destRect, _angle, nullptr, flip) >= 0), "Could not render texture");
+}
+
+void Renderer::RenderTexture(SDL_Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect)
 {
 	SDL_FPoint size;
 	SDL_GetTextureSize(_texture, &size.x, &size.y);
 	M_ASSERT((SDL_RenderTextureRotated(m_renderer, _texture,
 		&_srcRect, &_destRect,
-		_angle, nullptr, SDL_FLIP_NONE) >= 0), "Could not render texture.");
+		0, nullptr, SDL_FLIP_NONE) >= 0), "Could not render texture.");
 }
 
 

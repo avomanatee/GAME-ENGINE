@@ -37,6 +37,18 @@
     <Filter Include="Source Files\Core\Audio">
       <UniqueIdentifier>{eabc079c-22b8-4447-b29f-ef454b5951b2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Core\Physics">
+      <UniqueIdentifier>{01dcf817-d678-47c2-94ca-ec0c9ab69f66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Core\Physics">
+      <UniqueIdentifier>{e4eb144a-523a-4612-8ba5-304e4e68fa50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Core\Player">
+      <UniqueIdentifier>{fe0b0725-9482-4b76-959b-baf31bf20e08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Core\Player">
+      <UniqueIdentifier>{1c33cf31-5afd-406d-9623-f599d4ca2d76}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -114,11 +126,23 @@
     <ClCompile Include="WavDraw.cpp">
       <Filter>Source Files\Core\Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Rigidbody.cpp">
+      <Filter>Source Files\Core\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Particle.cpp">
+      <Filter>Source Files\Core\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="PhysicsController.cpp">
+      <Filter>Source Files\Core\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Hero.cpp">
+      <Filter>Source Files\Core\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="HeroState.cpp">
+      <Filter>Source Files\Core\Player</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Asset.h">
-      <Filter>Header Files\Core</Filter>
-    </ClInclude>
     <ClInclude Include="StandardIncludes.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -200,5 +224,29 @@
     <ClInclude Include="WavDraw.h">
       <Filter>Header Files\Core\Audio</Filter>
     </ClInclude>
+<<<<<<< Updated upstream
+=======
+    <ClInclude Include="Unit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="RigidBody.h">
+      <Filter>Header Files\Core\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Particle.h">
+      <Filter>Header Files\Core\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="PhysicsController.h">
+      <Filter>Header Files\Core\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Asset.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Hero.h">
+      <Filter>Header Files\Core\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="HeroState.h">
+      <Filter>Header Files\Core\Player</Filter>
+    </ClInclude>
+>>>>>>> Stashed changes
   </ItemGroup>
 </Project>
