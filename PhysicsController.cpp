@@ -30,20 +30,36 @@ void PhysicsController::Update(float _deltaTime)
 		count--;
 	}
 
-	SDL_Point p = Renderer::Instance().GetWindowSize();
 	glm::vec2 out;
 	for (int count = 0; count < m_bodies.size(); count++)
 	{
+		SDL_Point window_p = Renderer::Instance().GetWindowSize();
 		RigidBody* b = m_bodies[count];
-		m_force.y = m_gravity;
+		m_force = { 0,0 };
 		b->Update(_deltaTime, m_force);
-		if (b->GetPosition().y >= 200)
+		glm::vec2 _pos = b->GetPosition();
+
+		if (_pos.x >= window_p.x - 280)
 		{
-			glm::vec2 p = b->GetPosition();
-			p.y = 200;
-			b->SetPosition(p);
-			b->SetVelocity(glm::vec2(0, 0));
+			_pos.x = window_p.x - 280;
+			b->SetPosition(_pos);
 		}
+		if (_pos.y >= window_p.y - 170)
+		{
+			_pos.y = window_p.y - 170;
+			b->SetPosition(_pos);
+		}
+		if (_pos.x <= 0)
+		{
+			_pos.x = 0;
+			b->SetPosition(_pos);
+		}
+		if (_pos.y <= 0)
+		{
+			_pos.y = 0;
+			b->SetPosition(_pos);
+		}
+
 		/*
 		b->Update(_deltaTime, glm::vec2{ 0, 0 });
 		if (b->GetPosition().x >= p.x - 16)
@@ -81,7 +97,7 @@ void PhysicsController::Update(float _deltaTime)
 			float dist = glm::distance(b1->GetPosition(), b2->GetPosition());
 			if (dist <= 32)
 			{
-				HandleCollision(b1, b1, dist);
+				//HandleCollision(b1, b1, dist);
 			}
 		}
 	}

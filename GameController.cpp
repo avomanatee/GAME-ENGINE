@@ -8,20 +8,16 @@
 #include "Keyboard.h"
 #include "Mouse.h"
 #include "Gamepad.h"
-<<<<<<< Updated upstream
-#include "AudioController.h"
 #include "SoundEffect.h"
 #include "Song.h"
 #include "WavDraw.h"
-=======
 #include "PhysicsController.h"
 #include "SpriteSheet.h"
 #include "SpriteAnim.h"
 #include "RigidBody.h"
 #include "Hero.h"
+#include "MainMenu.h"
 
-int GameController::m_inputDir = 0;
->>>>>>> Stashed changes
 
 GameController::GameController()
 {
@@ -31,12 +27,9 @@ GameController::GameController()
 	m_input = nullptr;
 	m_quit = false;
 	m_audio = nullptr;
-<<<<<<< Updated upstream
-	m_effect = nullptr;
-	m_song = nullptr;
-	m_wavDraw = nullptr;
 	m_zoomY = 5;
-=======
+	m_main = nullptr;
+	m_level = nullptr;
 	m_t = nullptr;
 	m_zoomY = 5;
 	m_rt = nullptr;
@@ -44,7 +37,8 @@ GameController::GameController()
 	m_fire = nullptr;
 	m_smoke = nullptr;
 	m_hero = nullptr;
->>>>>>> Stashed changes
+	m_levelState = 0;
+
 }
 
 GameController::~GameController()
@@ -54,52 +48,31 @@ GameController::~GameController()
 
 void GameController::Initialize()
 {
-	AssetController::Instance().Initialize(10000000);
-<<<<<<< Updated upstream
+	AssetController::Instance().Initialize(100000000);
+
 	m_renderer = &Renderer::Instance();
 	m_renderer->Initialize();
-=======
+
 	srand(time(NULL)); //Set random seed for rand funciton to change
 	m_t = &Timing::Instance();
->>>>>>> Stashed changes
+
 	m_input = &InputController::Instance();
 	m_renderer = &Renderer::Instance();
 	m_renderer->Initialize(); //primary resolution already here with initialization
 	m_input->Initialize(m_renderer->GetWindow());
 	m_fArial20 = new TTFont();
 	m_fArial20->Initialize(20);
-<<<<<<< Updated upstream
+
 	m_inputText = " ";
 	m_audio = &AudioController::Instance();
-	m_effect = m_audio->LoadEffect("../Assets/Audio/Effects/Whoosh.wav");
-	m_song = m_audio->LoadSong("../Assets/Audio/Music/Track1.mp3");
-	m_wavDraw = new WAVDraw();
-=======
-	m_physics = &PhysicsController::Instance();
-
 	SpriteSheet::Pool = new ObjectPool<SpriteSheet>();
 	SpriteAnim::Pool = new ObjectPool<SpriteAnim>();
+	Level::Pool = new ObjectPool<Level>();
+	MainMenu::Pool = new ObjectPool<MainMenu>();
+	m_level = Level::Pool->GetResource();
+	m_main = MainMenu::Pool->GetResource(); //Wondering if I should have coupled the menu class into level or leave it separated
+	m_physics = &PhysicsController::Instance();
 
-	m_fire = SpriteSheet::Pool->GetResource();
-	m_fire->Load("../Assets/Textures/Fire.tga");
-	m_fire->SetSize(6, 10, 64, 64);
-	m_fire->AddAnimation(ANIM_IDLE, 0, 60, 20.0f);
-	m_fire->SetBlendMode(SDL_BLENDMODE_BLEND);
-
-	m_smoke = SpriteSheet::Pool->GetResource();
-	m_smoke->Load("../Assets/Textures/Smoke.tga");
-	m_smoke->SetSize(5, 6, 128, 128);
-	m_smoke->AddAnimation(ANIM_SMOKE_RISE, 0, 30, 20.0f);
-	m_smoke->SetBlendMode(SDL_BLENDMODE_BLEND);
-
-	m_circle = SpriteSheet::Pool->GetResource();
-	m_circle->Load("../Assets/Textures/Circle.tga");
-	m_circle->SetSize(1, 1, 32, 32);
-	m_circle->AddAnimation(ANIM_IDLE, 0, 1, 0);
-	m_circle->SetBlendMode(SDL_BLENDMODE_BLEND);
-
-	m_hero = new Hero();
->>>>>>> Stashed changes
 }
 
 void GameController::HandleInput(SDL_Event _event)
@@ -112,93 +85,16 @@ void GameController::HandleInput(SDL_Event _event)
 	{
 		m_quit = true;
 	}
-<<<<<<< Updated upstream
 
-	if (m_input->KB()->KeyUp(_event, SDLK_P))
+	if (m_levelState >= 1)
 	{
-		m_audio->Play(m_effect);
+		m_level->HandleInput(_event, this);
 	}
-	if (m_input->KB()->KeyUp(_event, SDLK_SPACE))
+	else
 	{
-		m_audio->Play(m_song);
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_S))
-	{
-		m_audio->StopMusic();
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_D))
-	{
-		m_audio->PauseMusic();
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_F))
-	{
-		m_audio->ResumeMusic();
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_Y))
-	{
-		m_zoomY += 0.5f;
-	}
-	if (m_input->KB()->KeyUp(_event, SDLK_U))
-	{
-		m_zoomY -= 0.5f;
-	}
-	/*
-	else if ((temp = m_input->KB()->TextInput(_event)) != "")
-	{
-		m_inputText += temp;
-	}
-	else if (m_input->KB()->KeyUp(m_sdlEvent, SDLK_RETURN))
-	{
-		m_inputText = " ";
+		m_main->HandleInput(_event, this);
 	}
 
-	m_keyStates = "Current Keys Down : ";
-	if (m_input->KB()->GetKeyStates()[SDL_SCANCODE_W])
-	{
-		m_keyStates += "W ";
-	}
-	if (m_input->KB()->GetKeyStates()[SDL_SCANCODE_S])
-	{
-		m_keyStates += "S ";
-	}
-	//mouse input
-	if (m_input->MS()->LDown())
-	{
-		m_keyStates += "Left Mouse ";
-	}
-	if (m_input->MS()->RDown())
-	{
-		m_keyStates += "Right Mouse ";
-	}
-	if (m_input->MS()->MDown())
-	{
-		m_keyStates += "Middle Mouse ";
-	}
-	//gamepad info
-	if ((m_input->GP()->Added(_event)) || (m_input->GP()->Removed(_event)))
-	{
-		m_gpInfo = m_input->GP()->ToString();
-	}
-
-	for (GamepadInfo* gp : m_input->GP()->GetGamepads())
-	{
-		if ((gp->ButtonDown(_event) != SDL_GAMEPAD_BUTTON_INVALID) ||
-			(gp->ButtonUp(_event) != SDL_GAMEPAD_BUTTON_INVALID) || 
-			(gp->ProcessMotion(_event)))
-		{
-			m_gpInfo = m_input->GP()->ToString();
-		}
-	}
-*/
-
-		
-=======
-	if (m_input->KB()->GetKeyStates()[SDL_SCANCODE_E])
-	{
-		m_physics->AddParticle(glm::vec2{ 300 + rand() % 400 ,250}, 3 + rand() % 5);
-	}
-	m_hero->HandleInput(_event, m_t->GetDeltaTime());
->>>>>>> Stashed changes
 }
 
 void GameController::ShutDown()
@@ -213,16 +109,22 @@ void GameController::ShutDown()
 		delete m_hero;
 		m_hero = nullptr;
 	}
+	delete SpriteSheet::Pool;
+	delete SpriteAnim::Pool;
+	delete Hero::Pool;
+	delete MainMenu::Pool;
+	delete Level::Pool;
 }
 void GameController::RunGame()
 {
 	Initialize();
-<<<<<<< Updated upstream
 	m_input->GP()->Detect();
 	m_gpInfo = m_input->GP()->ToString();
-=======
->>>>>>> Stashed changes
 
+	m_main->Initialize(m_renderer, m_t, m_fArial20, m_input);
+	m_level->Initialize(m_renderer, m_t, m_fArial20, m_input);
+	m_t->SetFPS(60);
+	
 	while (!m_quit)
 	{
 		m_t->Tick();
@@ -234,16 +136,20 @@ void GameController::RunGame()
 		{
 			HandleInput(m_sdlEvent);
 		}
-<<<<<<< Updated upstream
-		
-		m_wavDraw->DrawWave(m_effect->GetData(), m_renderer, m_zoomY);
-=======
+
 
 		m_physics->Update(m_t->GetDeltaTime());
-		m_hero->Update(m_t->GetDeltaTime());
-
-		m_hero->Render(m_renderer);
->>>>>>> Stashed changes
+		if (m_levelState >= 1)
+		{
+			m_level->Update();
+		}
+		else
+		{
+			m_main->Update();
+		
+		}
+		
+		m_t->CapFPS();
 
 		SDL_RenderPresent(m_renderer->GetRenderer());
 	}

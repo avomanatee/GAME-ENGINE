@@ -9,7 +9,7 @@ RigidBody::RigidBody()
 
 void RigidBody::Reset()
 {
-	m_position = glm::vec2{ };
+	m_position = glm::vec2{ 0,0 };
 	m_velocity = { };
 	m_acceleration = { };
 	m_buoyancy = { };

@@ -6,8 +6,6 @@ ObjectPool<Unit>* Unit::Pool = nullptr;
 Unit::Unit()
 {
 	m_sprite = nullptr;
-<<<<<<< Updated upstream
-=======
 	m_position = { 0, 0, 0, 1 };
 	m_angle = 0;
 	m_moveSpeed = 0;
@@ -15,7 +13,7 @@ Unit::Unit()
 	m_down = { 0, 0, 0, 1 };
 	m_touching = false;
 	m_right = { 0, 0, 0, 1 };
->>>>>>> Stashed changes
+
 }
 
 Unit::~Unit()
@@ -29,13 +27,12 @@ void Unit::AssignNonDefaultValues()
 	m_sprite = SpriteSheet::Pool->GetResource();
 	m_sprite->Load("../Assets/Textures/Warrior.tga");
 	m_sprite->SetSize(17, 6, 69, 44);
-	m_sprite->AddAnimation(ANIM_DEATH, 26, 11, 6.0f); //Death clip start = 26, clip count = 11
-	m_sprite->AddAnimation(ANIM_RUN, 6, 8, 8.0f);
-<<<<<<< Updated upstream
-=======
+	m_sprite->AddAnimation(ANIM_IDLE, 26, 11, 6.0f); //Death clip start = 26, clip count = 11
+	m_sprite->AddAnimation(ANIM_ROLL, 6, 8, 8.0f);
+
 	m_sprite->AddAnimation(ANIM_IDLE, 0, 6, 8.0f);
 	m_dead = false;
->>>>>>> Stashed changes
+
 	Resource::AssignNonDefaultValues();
 }
 
@@ -72,8 +69,7 @@ void Unit::ToString()
 	Resource::ToString();
 }
 
-<<<<<<< Updated upstream
-=======
+
 glm::mat4 Unit::Translate(glm::vec3 _translation)
 {
 	return glm::translate(glm::mat4(1.0f), _translation);
@@ -114,4 +110,4 @@ void Unit::SetPos(glm::vec4 _pos, float _deltaTime)
 		m_position += step;
 	}
 }
->>>>>>> Stashed changes
+

@@ -143,6 +143,7 @@ copy /Y "$(SolutionDir)External\SDL3_mixer\bin\x64\SDL3_mixer.dll" "$(TargetDir)
     <ClCompile Include="Keyboard.cpp" />
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MainMenu.cpp" />
     <ClCompile Include="Mouse.cpp" />
     <ClCompile Include="Particle.cpp" />
     <ClCompile Include="PhysicsController.cpp" />
@@ -174,6 +175,7 @@ copy /Y "$(SolutionDir)External\SDL3_mixer\bin\x64\SDL3_mixer.dll" "$(TargetDir)
     <ClInclude Include="InputController.h" />
     <ClInclude Include="Keyboard.h" />
     <ClInclude Include="Level.h" />
+    <ClInclude Include="MainMenu.h" />
     <ClInclude Include="Mouse.h" />
     <ClInclude Include="ObjectPool.h" />
     <ClInclude Include="Particle.h" />

@@ -9,7 +9,7 @@ class ObjectPool
 {
 public:
 	//Constructors / Destructors
-	ObjectPool() {}
+	ObjectPool() { m_available.clear(); m_all.clear(); }
 	~ObjectPool()
 	{
 		for (unsigned int count = 0; count < m_all.size(); count++)
@@ -25,7 +25,7 @@ public:
 
 	T* GetResource()
 	{
-		if (m_available.empty())
+		if (m_available.size() == 0)
 		{
 			cout << "Creating new pool object" << typeid(T).name() << endl;
 			T* resource = new T();

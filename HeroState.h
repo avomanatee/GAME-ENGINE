@@ -3,10 +3,11 @@
 
 #include "StandardIncludes.h"
 class Hero;
-class StandingState;
-class DuckingState;
-class JumpingState;
-class DivingState;
+class IdleState;
+class RollState;
+class RockState;
+class PaperState;
+class ScissorState;
 
 class HeroState
 {
@@ -15,61 +16,73 @@ public:
 	virtual ~HeroState() { }
 
 	//Accessors
-	static StandingState* GetStandingState() { return &m_standing; }
-	static DuckingState* GetDuckingState() { return &m_ducking; }
-	static JumpingState* GetJumpingState() { return &m_jumping; }
-	static DivingState* GetDivingState() { return &m_diving; }
-
+	static IdleState* GetIdleState() { return &m_idle; }
+	static RollState* GetRollState() { return &m_roll; }
+	static RockState* GetRockState() { return &m_rock; }
+	static PaperState* GetPaperState() { return &m_paper; }
+	static ScissorState* GetScissorState() { return &m_scissors; }
 	//Methods
 	virtual void HandleInput(Hero* _hero, SDL_Event _event) = 0;
 	virtual void Update(Hero* _hero, float _deltaTime) = 0;
 
 private:
 	//Members
-	static StandingState m_standing;
-	static DuckingState m_ducking;
-	static JumpingState m_jumping;
-	static DivingState m_diving;
+	static IdleState m_idle;
+	static RollState m_roll;
+	static RockState m_rock;
+	static PaperState m_paper;
+	static ScissorState m_scissors;
 };
 
-class StandingState : public HeroState
+class IdleState : public HeroState
 {
 public:
-	StandingState() {}
-	virtual ~StandingState() { }
+	IdleState() {}
+	virtual ~IdleState() { }
 
 	//Methods
 	void HandleInput(Hero* _hero, SDL_Event _event) override;
 	void Update(Hero* _hero, float _deltaTime) override;
 };
 
-class DuckingState : public HeroState
+class RollState : public HeroState
 {
 public:
-	DuckingState() {}
-	virtual ~DuckingState() {}
+	RollState() {}
+	virtual ~RollState() {}
 
 	//Methods
 	void HandleInput(Hero* _hero, SDL_Event _event) override;
 	void Update(Hero* _hero, float _deltaTime) override;
 };
 
-class JumpingState : public HeroState
+class RockState : public HeroState
 {
 public:
-	JumpingState() {}
-	virtual ~JumpingState() {}
+	RockState() {}
+	virtual ~RockState() {}
 
 	//Methods
 	void HandleInput(Hero* _hero, SDL_Event _event) override;
 	void Update(Hero* _hero, float _deltaTime) override;
 };
 
-class DivingState : public HeroState
+class PaperState : public HeroState
 {
 public:
-	DivingState() {}
-	virtual ~DivingState() {}
+	PaperState() {}
+	virtual ~PaperState() {}
+
+	//Methods
+	void HandleInput(Hero* _hero, SDL_Event _event) override;
+	void Update(Hero* _hero, float _deltaTime) override;
+};
+
+class ScissorState : public HeroState
+{
+public:
+	ScissorState() {}
+	virtual ~ScissorState() {}
 
 	//Methods
 	void HandleInput(Hero* _hero, SDL_Event _event) override;

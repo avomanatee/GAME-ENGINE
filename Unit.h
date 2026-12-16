@@ -15,8 +15,7 @@ public:
 	void Deserialize(std::istream& _stream) override;
 	void ToString() override;
 	void AssignNonDefaultValues() override;
-<<<<<<< Updated upstream
-=======
+
 	glm::mat4 Translate(glm::vec3 _translation);
 	glm::mat4 Rotate(glm::vec3 _point, float _angle, glm::vec3 axis);
 	glm::mat4 Scale(glm::vec3 _scale);
@@ -45,15 +44,12 @@ public:
 	bool GetDead() { return m_dead; }
 	void SetDead(bool _d) { m_dead = _d; }
 	SpriteSheet* GetSprite() { return m_sprite; }
->>>>>>> Stashed changes
 
 	static ObjectPool<Unit>* Pool;
 
 private:
 	SpriteSheet* m_sprite;
-<<<<<<< Updated upstream
 
-=======
 	float m_moveSpeed;//
 	bool m_touching;
 	double m_angle;//
@@ -62,7 +58,7 @@ private:
 	glm::vec4 m_down;
 	glm::vec4 m_right;
 	bool m_dead;
->>>>>>> Stashed changes
+
 };
 
 #endif // !UNIT_H

@@ -25,6 +25,7 @@ protected:
 		if (_pointer != nullptr)
 		{
 			_stream.write(reinterpret_cast<char*>(&exists), sizeof(exists));
+			T::Pool->ReleaseResource(_pointer);
 			_pointer->Serialize(_stream);
 		}
 		else

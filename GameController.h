@@ -2,27 +2,25 @@
 #define GAME_CONTROLLER_H
 
 #include "StandardIncludes.h"
-<<<<<<< Updated upstream
 
-=======
 #include "SpriteSheet.h"
->>>>>>> Stashed changes
+
 
 class TTFont;
 class Renderer;	
 class InputController;
 class AudioController;
-<<<<<<< Updated upstream
+
 class SoundEffect;
 class Song;
 class WAVDraw;
-=======
+
 class Timing;
 class RenderTarget;
 class PhysicsController;
 class Hero;
-
->>>>>>> Stashed changes
+class MainMenu;
+class Level;
 
 class GameController : public Singleton<GameController>
 {
@@ -36,11 +34,11 @@ public:
 	void ShutDown();
 	void RunGame();
 	void HandleInput(SDL_Event _event);
-
-	static int m_levelNum;
-
+	void SetLevel(int _lvl) { m_levelState = _lvl; }
+	Level* GetLevel() { return m_level; }
 private:
 	//Members
+	int m_levelState;
 	SDL_Event m_sdlEvent;
 	Renderer* m_renderer;
 	TTFont* m_fArial20;
@@ -51,8 +49,7 @@ private:
 	string m_gpInfo;
 	AudioController* m_audio;
 	float m_zoomY;
-<<<<<<< Updated upstream
-=======
+
 	Timing* m_t;
 	RenderTarget* m_rt;
 	PhysicsController* m_physics;
@@ -60,7 +57,11 @@ private:
 	SpriteSheet* m_smoke;
 	SpriteSheet* m_circle;
 	Hero* m_hero;
->>>>>>> Stashed changes
+
+	//levels
+	MainMenu* m_main;
+	Level* m_level;
+
 };
 
 

@@ -1,7 +1,16 @@
 #include "Level.h"
-#include "StandardIncludes.h" //be careful of stand includes tons of things to compile
-
-
+#include "Keyboard.h"
+#include "Mouse.h"
+#include "Gamepad.h"
+#include "AudioController.h"
+#include "Renderer.h"
+#include "TTFont.h"
+#include "Timing.h"
+#include "InputController.h"
+#include "Hero.h"
+#include "GameController.h"
+#include "SoundEffect.h"
+#include "Song.h"
 
 ObjectPool<Level>* Level::Pool;
 
@@ -10,126 +19,41 @@ Level::Level()
 	m_currentTime = 0.0f;
 	m_mapSizeX = 0;
 	m_mapSizeY = 0;
-	m_enemySpd = 0.0f;
+	m_gameTime = 0;
 	m_currentTime = 0.0f;
-	m_saved = false;
-	m_sprites.clear();
-	m_rocks.clear();
-	m_mapColor = {};
-<<<<<<< Updated upstream
-	m_font = new TTFont();
-	m_font->Initialize(20);
-=======
-	m_tagged = 0;
+	m_saved = 0;
+	m_loaded = 0;
+	m_font = nullptr;
 	m_effect = nullptr;
->>>>>>> Stashed changes
+	m_input = nullptr;
+	m_hero_1 = nullptr;
+	m_hero_2 = nullptr;
+	m_song = nullptr;
+	m_renderer = nullptr;
+	m_timing = nullptr;
+	m_nickName_1 = " ADASDAdd";
+	m_nickName_2 = "ASAASA";
+	
 }
 
 Level::~Level()
 {
-	m_sprites.clear();
-	m_rocks.clear();
 	m_font->ShutDown();
-	delete m_font;
+	m_hero_1 = nullptr;
+	m_hero_2 = nullptr;
+
 }
 
 void Level::AssignNonDefaultValues()
 {
-	m_effect = AudioController::Instance().LoadEffect("../Assets/Audio/Effects/Whoosh.wav");
 	m_mapSizeX = 1920;
 	m_mapSizeY = 1080;
-	m_enemySpd = 60;
 
 	Resource::AssignNonDefaultValues();
 }
 
-void Level::LevelOne()
-{
-	m_mapColor = { 128,128,128, 255 };
 
-<<<<<<< Updated upstream
-	for (int count = 0; count < 10; count++)
-	{
-		SpriteSheet* sprite = SpriteSheet::Pool->GetResource();
-		sprite->Load("../Assets/Textures/Warrior.tga");
-		sprite->SetSize(17, 6, 69, 44);
 
-		float ranNum = rand() % 20; //get random integer num between 0 and 20
-		cout << ranNum << endl;
-		float t = ranNum / 20; //calculate t for a lerp
-		float animSpeed = 4.8 + (6.0 - 4.8) * t;
-
-		sprite->AddAnimation(ANIM_DEATH, 26, 11, animSpeed); //death clip start = 26, clip count = 11
-		sprite->AddAnimation(ANIM_RUN, 6, 8, animSpeed);
-		sprite->SetMoveSpeedX((80 + ranNum));
-		sprite->SetY((float)(-90 + (100 * (count + 1))));
-
-		m_sprites.push_back(sprite);
-=======
-	Unit* unit = Unit::Pool->GetResource();
-	unit->AssignNonDefaultValues();
-	unit->SetPos({0,0,0,1});
-	unit->SetMoveSpeed(100);
-	glm::mat4 temp = unit->Translate({ 500,250,0 });
-	glm::vec4 vec = temp * unit->GetPos();
-	unit->SetPos(vec);
-	m_players.push_back(unit);
-	for (int count = 0; count < 10; count++)
-	{
-		float ranNum1 = (rand() % 300) - 150; //random num between 0 300 then subtract 150 for postive and negative range
-		float ranNum2 = (rand() % 300) - 150;
-		cout << "rand "<< ranNum1 << endl;
-		Unit* enemy = Unit::Pool->GetResource();
-		enemy->AssignNonDefaultValues();
-		enemy->SetPos({0,0,0,1});
-		enemy->SetMoveSpeed(60);
-		
-		glm::mat4 temp = enemy->Translate({ 500 + ranNum1,250 + ranNum2,0 }); //get player pos instead of hard coding
-		glm::vec4 vec = temp * enemy->GetPos();
-		enemy->SetPos(vec);
-		m_enemies.push_back(enemy);
->>>>>>> Stashed changes
-	}
-}
-
-void Level::LevelTwo(std::istream& _stream) //keep warriors, add falling rocks
-{
-	m_mapColor = { 0,128,0, 255 };
-	m_saved = false;
-	
-	int numberOfSprites = 0;
-	_stream.seekg(17, ios::beg); //seek past the first few written items in the binary file from the beginning. The 4 written items to skip are all size 4 + 1 size 1, 17 bytes total
-	_stream.read(reinterpret_cast<char*>(&numberOfSprites), sizeof(numberOfSprites));
-	cout << "Warriors loaded: " << numberOfSprites << endl;
-	for (int count = 0; count < numberOfSprites; count++)
-	{
-		SpriteSheet* sprite;
-		DeserializePointer(_stream, sprite);
-
-		m_sprites.push_back(sprite);
-	}
-
-	for (int count = 0; count < 10; count++)
-	{
-		SpriteSheet* rock = SpriteSheet::Pool->GetResource();
-		rock->Load("../Assets/Textures/Rock.tga");
-		rock->SetSize(1, 4, 20, 20);
-
-		float ranNum = rand() % 20; //same process as warriors
-		cout << ranNum << endl;
-		float t = ranNum / 20; //calculate t for a lerp
-		float animSpeed = 4.8 + (6.0 - 4.8) * t;
-
-		rock->AddAnimation(ANIM_IDLE, 0, 4, animSpeed);
-		rock->SetMoveSpeedX((80 + ranNum)); //should have just made it SetMoveSpeed so that it is cleaner to read for X and Y positions
-		cout << 80 + ranNum << endl;
-		rock->SetX((float)(50 + (100 * count + 1)));
-
-		m_rocks.push_back(rock);
-	}
-	
-
-}
 
 void Level::AutoSave(std::ostream& _stream)
 {
@@ -137,96 +61,52 @@ void Level::AutoSave(std::ostream& _stream)
 	Serialize(_stream);
 }
 
-void Level::ClearLevel()
-{
-	if (m_sprites.size() != 0)
-	{
-		for (int count = 0; count < m_sprites.size(); count++)
-		{
-			m_sprites[count]->ReleaseAnimations();
-			SpriteSheet::Pool->ReleaseResource(m_sprites[count]);
-		}
-	}
-	if (m_rocks.size() != 0)
-	{
-		for (int count = 0; count < m_rocks.size(); count++)
-		{
-			SpriteSheet::Pool->ReleaseResource(m_rocks[count]);
-		}
-	}
-	m_players.clear();
-	m_enemies.clear();
-}
+
 
 void Level::Serialize(std::ostream& _stream)
 {
+	m_saved += 1;
 	_stream.write(reinterpret_cast<char*>(&m_mapSizeX), sizeof(m_mapSizeX));
 	_stream.write(reinterpret_cast<char*>(&m_mapSizeY), sizeof(m_mapSizeY));
-	_stream.write(reinterpret_cast<char*>(&m_enemySpd), sizeof(m_enemySpd));
-	_stream.write(reinterpret_cast<char*>(&m_mapColor), sizeof(m_mapColor));
 	_stream.write(reinterpret_cast<char*>(&m_saved), sizeof(m_saved));
-<<<<<<< Updated upstream
+	_stream.write(reinterpret_cast<char*>(&m_gameTime), sizeof(m_gameTime));
+	_stream.write(reinterpret_cast<char*>(&m_loaded), sizeof(m_loaded));
 
-	int numberOfSprites = m_sprites.size();
-	cout << "Warriors saved: " << numberOfSprites << endl;
-=======
-	_stream.write(reinterpret_cast<char*>(&m_tagged), sizeof(m_tagged));
-	int numberOfSprites = m_players.size();
-	cout << "Players saved: " << numberOfSprites << endl;
->>>>>>> Stashed changes
-	_stream.write(reinterpret_cast<char*>(&numberOfSprites), sizeof(int));
-	for (int count = 0; count < numberOfSprites; count++)
+
+	int numberOfPlayers = m_players.size();
+	cout << "Players saved: " << numberOfPlayers << endl;
+	_stream.write(reinterpret_cast<char*>(&numberOfPlayers), sizeof(int));
+	for (int count = 0; count < numberOfPlayers; count++)
 	{
-		SerializePointer(_stream, m_sprites[count]);
+		SerializePointer(_stream, m_players[count]);
 	}
 
-	int numberOfRocks = m_rocks.size();
-	cout << "Rocks saved: " << numberOfRocks << endl;
-	_stream.write(reinterpret_cast<char*>(&numberOfRocks), sizeof(int));
-	if (numberOfRocks > 0)
-	{
-		for (int count = 0; count < numberOfRocks; count++)
-		{
-			SerializePointer(_stream, m_rocks[count]);
-		}
-	}
-	_stream.write(reinterpret_cast<char*>(&m_currentTime), sizeof(m_currentTime));
-	
 	Resource::Serialize(_stream);
 }
 
 void Level::Deserialize(std::istream& _stream)
 {
+	ClearLevel();
 	_stream.read(reinterpret_cast<char*>(&m_mapSizeX), sizeof(m_mapSizeX));
 	_stream.read(reinterpret_cast<char*>(&m_mapSizeY), sizeof(m_mapSizeY));
-	_stream.read(reinterpret_cast<char*>(&m_enemySpd), sizeof(m_enemySpd));
-	_stream.read(reinterpret_cast<char*>(&m_mapColor), sizeof(m_mapColor));
 	_stream.read(reinterpret_cast<char*>(&m_saved), sizeof(m_saved));
-	_stream.read(reinterpret_cast<char*>(&m_tagged), sizeof(m_tagged));
+	_stream.read(reinterpret_cast<char*>(&m_gameTime), sizeof(m_gameTime));
+	_stream.read(reinterpret_cast<char*>(&m_loaded), sizeof(m_loaded));
+	m_loaded += 1;
 
-	int numberOfSprites;
-	_stream.read(reinterpret_cast<char*>(&numberOfSprites), sizeof(int));
-	cout << "Warriors loaded: " << numberOfSprites << endl;
-	for (int count = 0; count < numberOfSprites; count++)
+	int numberOfPlayers;
+	_stream.read(reinterpret_cast<char*>(&numberOfPlayers), sizeof(numberOfPlayers));
+	cout << "Warriors loaded: " << numberOfPlayers << endl;
+	for (int count = 0; count < numberOfPlayers; count++)
 	{
-		SpriteSheet* sprite;
-		DeserializePointer(_stream, sprite);
-		m_sprites.push_back(sprite);
-	}
+		Hero* player;
+		DeserializePointer(_stream, player);
+		m_players.push_back(player);
+		glm::vec2 p = player->GetRigidBody()->GetPosition();
+		cout << glm::to_string(p) << endl;
+		player->GetRigidBody()->SetPosition(p);
 
-	int numberOfRocks;
-	_stream.read(reinterpret_cast<char*>(&numberOfRocks), sizeof(int));
-	cout << "Rocks loaded: " << numberOfRocks << endl;
-	if (numberOfRocks > 0)
-	{
-		for (int count = 0; count < numberOfRocks; count++)
-		{
-			SpriteSheet* rock;
-			DeserializePointer(_stream, rock);
-			m_rocks.push_back(rock);
-		}
 	}
-	_stream.read(reinterpret_cast<char*>(&m_currentTime), sizeof(m_currentTime));
 
 	Resource::Deserialize(_stream);
 
@@ -237,373 +117,336 @@ void Level::ToString()
 	cout << "LEVEL" << endl;
 	cout << "MapSizeX: " << m_mapSizeX << endl;
 	cout << "MapSizeY: " << m_mapSizeY << endl;
-<<<<<<< Updated upstream
-	cout << "Game Time: " << m_gameTime << endl;
-	for (int count = 0; count < m_sprites.size(); count++)
-=======
-	cout << "Game Time: " << m_enemySpd << endl;
-	for (int count = 0; count < m_players.size(); count++)
->>>>>>> Stashed changes
-	{
-		m_sprites[count]->ToString();
-	}
 	Resource::ToString();
 }
 
-<<<<<<< Updated upstream
-void Level::Update(Renderer* _renderer, Timing* _t, int& _levelNum)
-=======
-void Level::Update(Renderer* _renderer, Timing* _t, SDL_Event _event, InputController* _input, RenderTarget* _rt, TTFont* _fArial20)
->>>>>>> Stashed changes
-{
-	_t->Tick();
-	_renderer->SetDrawColor(m_mapColor);
-	m_currentTime += _t->GetDeltaTime();
-	
-	//LEVEL 1
 
-	if (_levelNum == 0)
-	{
-		
-		for (int count = 0; count < m_sprites.size(); count++)
-		{
-			SpriteSheet* sprite = m_sprites[count];
-			float xPos = sprite->GetX();
-
-			if (xPos > m_mapSizeX) //if sprite makes it past map border
-			{
-<<<<<<< Updated upstream
-				for (int count = 0; count < m_sprites.size(); count++) //send all sprites back to start and save level
-				{
-					m_sprites[count]->SetX(0);
-				}
-				_levelNum = 1;
-				
-			}
-			else
-			{
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ xPos, (float)(-90 + (100 * (count + 1))), 69 * 1.8, 44 * 1.8 });
-				xPos += sprite->GetMoveSpeedX() * _t->GetDeltaTime();
-				sprite->SetX(xPos);
-=======
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, player->GetAngle(), SDL_FLIP_VERTICAL);
-			}
-			else
-			{
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, player->GetAngle(), SDL_FLIP_HORIZONTAL_AND_VERTICAL);
->>>>>>> Stashed changes
-			}
-
-		}
-	}
-
-	//~LEVEL 1
-
-	//LEVEL 2
-
-	if (_levelNum == 2)
-	{
-		for (int count = 0; count < m_sprites.size(); count++)
-		{
-			SpriteSheet* sprite = m_sprites[count];
-			float xPos = sprite->GetX();
-			float yPos = sprite->GetY();
-			if (xPos > m_mapSizeX) //if sprite makes it past map border
-			{
-<<<<<<< Updated upstream
-				_levelNum = 3; //increment levelNum to stop the loop
-			}
-			else if (sprite->GetTouching())
-			{
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_DEATH, _t->GetDeltaTime()), SDL_FRect{ xPos, yPos, 69 * 1.8, 44 * 1.8 });
-
-				if (sprite->GetCurrentClip(ANIM_DEATH) >= (sprite->GetEndClip(ANIM_DEATH) - 1))
-				{
-					sprite->ReleaseAnimations();
-					SpriteSheet::Pool->ReleaseResource(sprite);
-					m_sprites.erase(find(m_sprites.begin(), m_sprites.end(), sprite));
-				}
-				else
-				{
-					xPos += sprite->GetMoveSpeedX() * _t->GetDeltaTime();
-					sprite->SetX(xPos);
-				}
-			}
-			else
-			{
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ xPos, yPos, 69 * 1.8, 44 * 1.8 });
-				xPos += sprite->GetMoveSpeedX() * _t->GetDeltaTime();
-				sprite->SetX(xPos);
-=======
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, player->GetAngle(), SDL_FLIP_VERTICAL);
-			}
-			else
-			{
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, player->GetAngle(), SDL_FLIP_HORIZONTAL_AND_VERTICAL);
->>>>>>> Stashed changes
-			}
-			for (int count = 0; count < m_rocks.size(); count++)
-			{
-				SpriteSheet* rock = m_rocks[count];
-				SDL_FRect A = { sprite->GetX(), sprite->GetY(), 69, 44 }; //collision feels off, do not multiply with scale
-				SDL_FRect B = { rock->GetX(), rock->GetY(), 20, 20 };
-
-				if (SDL_HasRectIntersectionFloat(&B, &A) && !sprite->GetTouching())
-				{
-					cout << "Collision" << endl;
-					sprite->SetTouching(true);
-					
-					rock->ReleaseAnimations();
-					SpriteSheet::Pool->ReleaseResource(rock);
-					m_rocks.erase(find(m_rocks.begin(), m_rocks.end(), rock));
-				}
-			}
-		}
-			for (int count = 0; count < m_rocks.size(); count++)
-			{
-				SpriteSheet* rock = m_rocks[count];
-				float xPos = rock->GetX();
-				float yPos = rock->GetY();
-
-				_renderer->RenderTexture(rock, rock->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ xPos, yPos, 20, 20 });
-				yPos += rock->GetMoveSpeedX() * _t->GetDeltaTime();
-				rock->SetY(yPos);
-			}
-			if (m_sprites.empty()) { _levelNum = 3; }
-	}
-
-	//~LEVEL 2
-
-	//WRITING INFORMATION
-
-	std::string fps = "FPS: " + std::to_string(_t->GetFPS());
-	m_font->Write(_renderer->GetRenderer(), fps.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 0, 0 });
-
-	std::string ti = "Game Time: " + std::to_string((int)m_currentTime);
-	m_font->Write(_renderer->GetRenderer(), ti.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 100, 0 });
-
-	if (m_saved) { std::string saveState = "Saved: Yes"; m_font->Write(_renderer->GetRenderer(), saveState.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 250, 0 }); }
-	else { std::string saveState = "Saved: No"; m_font->Write(_renderer->GetRenderer(), saveState.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 250, 0 }); }
-
-<<<<<<< Updated upstream
-	//~WRITING
-}
-=======
-		player->SetPos(newPos);
-	}
-	if (left)
-	{
-		glm::vec4 pos = player->GetPos();
-		glm::mat4 translation = player->Translate({ -player->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
-
-		glm::vec4 newPos = translation * pos;
-		player->SetPos(newPos);
-	}
-	if (right)
-	{
-		glm::vec4 pos = player->GetPos();
-		glm::mat4 translation = player->Translate({ player->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
-		glm::vec4 newPos = (translation * pos);
-		player->SetPos(newPos);
-
-	}
-	//~Player updates
-
-	//Enemy updates
-	for (int count = 0; count < m_enemies.size(); count++)
-	{
-		SDL_SetTextureColorMod(texture, 0, 255, 0);
-		Unit* enemy = m_enemies[count];
-		SpriteSheet* sprite = enemy->GetSprite();
-		SDL_Texture* texture = _renderer->GetSDLTexture(sprite);
-		glm::vec4 pos = enemy->GetPos();
-
-		glm::vec3 _player = { player->GetPos().x, player->GetPos().y, 0 };
-
-		if (!enemy->GetTouching())
-		{
-		glm::vec3 dir = _player - glm::vec3{ enemy->GetPos().x, enemy->GetPos().y, 0 };
-		glm::vec3 down = enemy->GetDown() - pos;
-
-		glm::vec3 vec1 = glm::normalize(dir);
-		glm::vec3 vec2 = glm::normalize(down);
-
-		glm::vec3 dir2 = _player - glm::vec3{ enemy->GetPos().x, enemy->GetPos().y, 0 };
-		glm::vec3 right = enemy->GetRight() - pos;
-
-		glm::vec3 vec3 = glm::normalize(dir2);
-		glm::vec3 vec4 = glm::normalize(right);
-
-		double dot1 = glm::dot(vec1, vec2); //first dot prod for the local DOWN vector of the enemy 
-		double dot2 = glm::dot(vec3, vec4); //second dot prod for the local RIGHT vector of the enemy this one lets us know when it is to the left or right of us, allowing us to make cases for the angle we give
-
-		double rad = glm::acos(dot1);
-		double deg = glm::degrees(rad);
-		
-
-
-			//cout << dot << endl;
-			//cout << dot2 << endl;
-			if (dot1 > 0) // acute angle
-			{
-				if (dot2 < 0)
-				{
-					enemy->SetAngle(deg);
-					enemy->Rotate(enemy->GetDown(), deg, { 0,0,1 });
-				}
-				if (dot2 > 0)
-				{
-					enemy->SetAngle(360 - deg);
-				}
-			}
-			if (dot1 == 0)
-			{
-				enemy->SetAngle(0);
-			}
-			if (dot1 < 0) //obtuse angle
-			{
-				if (dot2 > 0)
-				{
-					enemy->SetAngle(360 - deg);
-
-				}
-				if (dot2 == 0)
-				{
-					enemy->SetAngle(deg);
-				}
-				if (dot2 < 0)
-				{
-					enemy->SetAngle(deg);
-				}
-			}
-		}
-
-		glm::vec4 dest = player->GetPos();
-		float distance = glm::distance(dest, pos);
-		//std::cout << distance << endl;
-		if (distance < 140 && !enemy->GetTouching())
-		{
-			glm::vec3 dir = dest - pos;
-			dir = glm::normalize(dir);
-			//glm::mat4 _tr = enemy->Translate({ enemy->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
-			float spd = enemy->GetMoveSpeed();
-			glm::mat4 _tr = enemy->Translate(glm::vec3{ -dir.x * spd * _t->GetDeltaTime(), -dir.y * spd * _t->GetDeltaTime(), 0 });
-			glm::vec4 newPosition = _tr * pos;
-			enemy->SetPos(newPosition);
-			//std::cout << glm::to_string(pos) << endl;
- 
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, enemy->GetAngle(), SDL_FLIP_VERTICAL);
-
-		}
-		if (distance > 160 && !enemy->GetTouching())
-		{
-			glm::vec3 dir = dest - pos;
-			dir = glm::normalize(dir);
-			//glm::mat4 _tr = enemy->Translate({ enemy->GetMoveSpeed() * _t->GetDeltaTime(),0,0 });
-			float spd = enemy->GetMoveSpeed();
-			glm::mat4 _tr = enemy->Translate(glm::vec3{ dir.x * spd * _t->GetDeltaTime(), dir.y * spd * _t->GetDeltaTime(), 0 });
-			glm::vec4 newPosition = _tr * pos;
-			enemy->SetPos(newPosition);
-			//std::cout << glm::to_string(pos) << endl;
-
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_RUN, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, enemy->GetAngle(), SDL_FLIP_VERTICAL);
-
-		}
-		if (distance >= 140 && distance <= 160 && !enemy->GetTouching())
-		{
-			_renderer->RenderTexture(sprite, sprite->Update(ANIM_IDLE, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, enemy->GetAngle(), SDL_FLIP_VERTICAL);
-		}
-			//double deg = glm::degrees(glm::acos(dot));
-			//cout << deg << endl;
-			//enemy->SetAngle(deg);
-		if (distance <= 30)
-		{
-			enemy->SetTouching(true);
-		}
-		if (enemy->GetTouching())
-		{
-			SDL_SetTextureColorMod(texture, 255, 0, 0);
-
-			if (!enemy->GetDead())
-			{
-				AudioController::Instance().Play(m_effect);
-				enemy->SetDead(true);
-			}
-
-
-				_renderer->RenderTexture(sprite, sprite->Update(ANIM_DEATH, _t->GetDeltaTime()), SDL_FRect{ pos.x, pos.y, 69 * 1.25, 44 * 1.25 }, enemy->GetAngle(), SDL_FLIP_VERTICAL);
-
-			
-			if (sprite->GetCurrentClip(ANIM_DEATH) >= (sprite->GetEndClip(ANIM_DEATH) - 1))
-			{
-				enemy->ReleaseResource();
-				Unit::Pool->ReleaseResource(enemy);
-				m_enemies.erase(std::find(m_enemies.begin(), m_enemies.end(), enemy));
-				m_tagged += 1;
-			}
-		}
-
-	}
-	//~Enemy updates
-		string instructions = "[D]ecrease speed [I]ncrease speed [S]ave [L]oad [ESC] Quit";
-		_fArial20->Write(_renderer->GetRenderer(), instructions.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 10, 10 });
-		string playerSpd = "Player Speed: " + std::to_string(player->GetMoveSpeed());
-		_fArial20->Write(_renderer->GetRenderer(), playerSpd.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 10, 30 });
-		string enemySpd = "Enemy Speed: " + std::to_string(m_enemySpd); // quick way running out of time
-		_fArial20->Write(_renderer->GetRenderer(), enemySpd.c_str(), SDL_Color{ 0,255,0 }, SDL_Point{ 10, 50 });
-		string tagged = "Enemies tagged: " + std::to_string(m_tagged);
-		_fArial20->Write(_renderer->GetRenderer(), tagged.c_str(), SDL_Color{ 0,255,0 }, SDL_Point{ 10, 70 });
-
-		_t->CapFPS();
-
-}
 
 void Level::PollKeys(InputController* _input, SDL_Event _event)
 {
-	if (_input->KB()->KeyUp(_event, SDLK_D)) // decrease enemy speed
+}
+
+void Level::ClearLevel()
+{
+	if (m_players.size() != 0)
 	{
-		for (int count = 0; count < m_enemies.size(); count++)
+		for (int count = 0; count < m_players.size(); count++)
 		{
-			Unit* enemy = m_enemies[count];
-			float spd  = enemy->GetMoveSpeed();
-			spd -= 10;
-			m_enemySpd = spd;
-			enemy->SetMoveSpeed(spd);
-			if (spd < 0)
-			{
-				enemy->SetMoveSpeed(0);
-				m_enemySpd = 0;
-			}
+			m_players[count]->ReleaseResource();
+			Level::Pool->ReleaseResource(this);
 		}
 	}
-	if (_input->KB()->KeyUp(_event, SDLK_I)) // increase enemy speed
-	{
-		for (int count = 0; count < m_enemies.size(); count++)
-		{
-			Unit* enemy = m_enemies[count];
-			float spd = enemy->GetMoveSpeed();
-			spd += 10;
-			m_enemySpd = spd;
-			enemy->SetMoveSpeed(spd);
-			if (spd > 60)
-			{
-				enemy->SetMoveSpeed(60);
-				m_enemySpd = 60;
-			}
-		}
+	m_players.clear();
+}
+
+
+void Level::Initialize(Renderer* _renderer, Timing* _timing, TTFont* _font, InputController* _input)
+{
+	m_renderer = _renderer;
+	m_timing = _timing;
+	m_font = _font;
+	m_font->Initialize(20);
+	m_input = _input;
+	Hero::Pool = new ObjectPool<Hero>();
+	m_hero_1 = Hero::Pool->GetResource();
+	m_hero_2 = Hero::Pool->GetResource();
+	m_hero_1->Initialize(glm::vec2{20,30});
+	m_hero_2->Initialize(glm::vec2{20,330});
+	m_players.push_back(m_hero_1);
+	m_players.push_back(m_hero_2);
+	m_effect = AudioController::Instance().LoadEffect("../Assets/Audio/Effects/Whoosh.wav");
+	m_song = AudioController::Instance().LoadSong("../Assets/Audio/Music/Track1.mp3");
+	AudioController::Instance().Play(m_song);
+
+}
+
+void Level::HandleInput(SDL_Event _event, GameController* _gt)
+{
+	m_hero_1->HandleInput(_event, m_timing->GetDeltaTime());
+	m_hero_2->HandleInput(_event, m_timing->GetDeltaTime());
+
+	if (m_input->MS()->LDown()) // just hard coding center 
+	{ 
+		m_hero_1->GetRigidBody()->SetPosition(glm::vec2{ m_input->MS()->GetX() - 140, m_input->MS()->GetY() - 85});
 	}
-	if (_input->KB()->KeyUp(_event, SDLK_S)) // save
+
+	if (m_input->MS()->RDown())
 	{
-		ofstream writeStream("level1.bin", ios::out | ios::binary);
+		m_hero_2->GetRigidBody()->SetPosition(glm::vec2{ m_input->MS()->GetX() - 140, m_input->MS()->GetY() - 85 });
+	}
+
+	if (m_input->KB()->KeyUp(_event, SDLK_F5)) //save
+	{
+		std::ofstream writeStream("saveGame.bin", ios::out | ios::binary);
 		Serialize(writeStream);
 		writeStream.close();
 	}
-	if (_input->KB()->KeyUp(_event, SDLK_L)) // load
+	if (m_input->KB()->KeyUp(_event, SDLK_F7)) //Load
 	{
-		ClearLevel();
-		ifstream readStream("level1.bin", ios::in | ios::binary);
+		std::ifstream readStream("saveGame.bin", ios::in | ios::binary);
 		Deserialize(readStream);
 		readStream.close();
 	}
+
+	if (m_input->KB()->KeyDown(_event, SDLK_W))
+	{
+		glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+		p += glm::vec2{ 0, -100 };
+		m_hero_1->GetRigidBody()->SetPosition(p);
+	}
+	if (m_input->KB()->KeyDown(_event, SDLK_A))
+	{
+		glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+		p += glm::vec2{ -100, 0 };
+		m_hero_1->GetRigidBody()->SetPosition(p);
+	}
+	if (m_input->KB()->KeyDown(_event, SDLK_S))
+	{
+		glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+		p += glm::vec2{ 0, 100 };
+		m_hero_1->GetRigidBody()->SetPosition(p);
+	}
+	if (m_input->KB()->KeyDown(_event, SDLK_D))
+	{
+		glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+		p += glm::vec2{ 100, 0 };
+		m_hero_1->GetRigidBody()->SetPosition(p);
+	}
+
+	if (m_input->KB()->KeyDown(_event, SDLK_UP))
+	{
+		glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+		p += glm::vec2{ 0, -100 };
+		m_hero_2->GetRigidBody()->SetPosition(p);
+	}
+	if (m_input->KB()->KeyDown(_event, SDLK_LEFT))
+	{
+		glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+		p += glm::vec2{ -100, 0 };
+		m_hero_2->GetRigidBody()->SetPosition(p);
+	}
+	if (m_input->KB()->KeyDown(_event, SDLK_DOWN))
+	{
+		glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+		p += glm::vec2{ 0, 100 };
+		m_hero_2->GetRigidBody()->SetPosition(p);
+	}
+	if (m_input->KB()->KeyDown(_event, SDLK_RIGHT))
+	{
+		glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+		p += glm::vec2{ 100, 0 };
+		m_hero_2->GetRigidBody()->SetPosition(p);
+	}
+
+	for (GamepadInfo* gp : m_input->GP()->GetGamepads())
+	{
+
+		if (gp->ProcessMotion(_event))
+		{
+			if ((gp->GetLeftStick().x <= 300 && gp->GetLeftStick().x >= -300) && (gp->GetLeftStick().y <= 300 && gp->GetLeftStick().y >= -300))
+			{
+				m_hero_1->GetRigidBody()->SetVelocity({ 0,0 });
+			}
+			else
+			{
+				glm::vec2 dir = { gp->GetLeftStick().x, gp->GetLeftStick().y };
+				dir = glm::normalize(dir);
+				m_hero_1->GetRigidBody()->SetVelocity(dir * 100);
+			}
+
+			if ((gp->GetRightStick().x <= 300 && gp->GetRightStick().x >= -300) && (gp->GetRightStick().y <= 300 && gp->GetRightStick().y >= -300))
+			{
+				m_hero_2->GetRigidBody()->SetVelocity({ 0,0 });
+			}
+			else
+			{
+				glm::vec2 dir = { gp->GetRightStick().x, gp->GetRightStick().y };
+				dir = glm::normalize(dir);
+				m_hero_2->GetRigidBody()->SetVelocity(dir * 100);
+			}
+		}
+			/*if (gp->GetLeftStick().x > 350)
+			{
+				glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+				p += glm::vec2{ 100, 0 } * m_timing->GetDeltaTime();
+				m_hero_1->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetLeftStick().x < -350)
+			{
+				glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+				p += glm::vec2{ -100, 0 } * m_timing->GetDeltaTime();
+				m_hero_1->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetLeftStick().y < 1050)
+			{
+				glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+				p += glm::vec2{ 0, -100 } * m_timing->GetDeltaTime();
+				m_hero_1->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetLeftStick().y > -1050)
+			{
+				glm::vec2 p = m_hero_1->GetRigidBody()->GetPosition();
+				p += glm::vec2{ 0, 100 } * m_timing->GetDeltaTime();
+				m_hero_1->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetRightStick().x > 350)
+			{
+				glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+				p += glm::vec2{ 100, 0 } *m_timing->GetDeltaTime();
+				m_hero_2->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetRightStick().x < -350)
+			{
+				glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+				p += glm::vec2{ -100, 0 } *m_timing->GetDeltaTime();
+				m_hero_2->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetRightStick().y < 1050)
+			{
+				glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+				p += glm::vec2{ 0, -100 } *m_timing->GetDeltaTime();
+				m_hero_2->GetRigidBody()->SetPosition(p);
+			}
+			if (gp->GetRightStick().y > -1050)
+			{
+				glm::vec2 p = m_hero_2->GetRigidBody()->GetPosition();
+				p += glm::vec2{ 0, 100 } *m_timing->GetDeltaTime();
+				m_hero_2->GetRigidBody()->SetPosition(p);
+			}*/
+		
+	}
 }
->>>>>>> Stashed changes
+
+void Level::Update()
+{
+	m_font->Initialize(20);
+	m_renderer->SetDrawColor({ 255,255,255 });
+	m_hero_1->Update(m_timing->GetDeltaTime());
+	m_hero_2->Update(m_timing->GetDeltaTime());
+
+	m_hero_1->Render(m_renderer);
+	m_hero_2->Render(m_renderer);
+
+	m_gameTime += m_timing->GetDeltaTime();
+
+	glm::vec2 p_1 = m_hero_1->GetRigidBody()->GetPosition();
+	m_font->Write(m_renderer->GetRenderer(), m_nickName_1.c_str(), SDL_Color{0,255,0}, SDL_Point{(int)p_1.x, (int)p_1.y});
+
+	string wins = "Wins: " + std::to_string(m_hero_1->GetWins());
+	string losses = "Losses: " + std::to_string(m_hero_1->GetLosses());
+
+	m_font->Write(m_renderer->GetRenderer(), wins.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ (int)p_1.x, (int)p_1.y + 20 });
+	m_font->Write(m_renderer->GetRenderer(), losses.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ (int)p_1.x, (int)p_1.y + 40 });
+
+	wins = "Wins: " + std::to_string(m_hero_2->GetWins());
+	losses = "Losses: " + std::to_string(m_hero_2->GetLosses());
+
+	glm::vec2 p_2 = m_hero_2->GetRigidBody()->GetPosition();
+	m_font->Write(m_renderer->GetRenderer(), m_nickName_2.c_str(), SDL_Color{ 0,255,0 }, SDL_Point{ (int)p_2.x, (int)p_2.y });
+	m_font->Write(m_renderer->GetRenderer(), wins.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ (int)p_2.x, (int)p_2.y + 20 });
+	m_font->Write(m_renderer->GetRenderer(), losses.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ (int)p_2.x, (int)p_2.y + 40 });
+	
+
+
+	string FPS = "FPS: " + to_string(m_timing->GetFPS());
+	m_font->Write(m_renderer->GetRenderer(), FPS.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 20, 1000 });
+
+	string time = "game time: " + to_string((int)m_gameTime);
+	m_font->Write(m_renderer->GetRenderer(), time.c_str(), SDL_Color{0,0,255 }, SDL_Point{120, 1000 });
+
+	string save = "saved: " + to_string(m_saved);
+	m_font->Write(m_renderer->GetRenderer(), save.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 320, 1000 });
+	string load = "loaded: " + to_string(m_loaded);
+	m_font->Write(m_renderer->GetRenderer(), load.c_str(), SDL_Color{ 0,0,255 }, SDL_Point{ 420, 1000 });
+
+	m_font->Write(m_renderer->GetRenderer(), "[ESC] Quit", SDL_Color{ 0,0,255 }, SDL_Point{ 20, 1080 });
+	m_font->Write(m_renderer->GetRenderer(), "[SPACE] Next State", SDL_Color{ 0,0,255 }, SDL_Point{ 120, 1080 });
+	m_font->Write(m_renderer->GetRenderer(), "[F5] Save", SDL_Color{ 0,0,255 }, SDL_Point{ 320, 1080 });
+	m_font->Write(m_renderer->GetRenderer(), "[F7] Load", SDL_Color{ 0,0,255 }, SDL_Point{ 420, 1080 });
+
+	if (!m_hero_1->GetTag())
+	{
+		m_hero_1->SetTag(true);
+		int num1 = m_hero_1->GetRand();
+		int num2 = m_hero_2->GetRand();
+		switch (num1)
+		{
+			case 1: // num1 rock
+				if (num2 == 1) // both rock
+				{
+					m_hero_1->SetPlay("DRAW");
+					m_hero_2->SetPlay("DRAW");
+					break;
+				}
+				if (num2 == 2) //num1 rock, num2 paper num2 wins
+				{
+					m_hero_1->SetLosses(1); //adds loss, not set maybe change naming
+					m_hero_2->SetWins(1); //adds wins as well
+					m_hero_1->SetPlay("LOSS");
+					m_hero_2->SetPlay("WIN");
+					break;
+				}
+				if (num2 == 3) //num1 rock, num2 scissors, num2 looses
+				{
+					m_hero_2->SetLosses(1); //adds loss, not set maybe change naming
+					m_hero_1->SetWins(1); //adds wins as well
+					m_hero_2->SetPlay("LOSS");
+					m_hero_1->SetPlay("WIN");
+					break;
+				}
+				break;
+
+			case 2: //num1 paper
+				if (num2 == 1) //num1 paper, num2 rock num1 wins
+				{
+					m_hero_1->SetWins(1);
+					m_hero_2->SetLosses(1);
+					m_hero_1->SetPlay("WIN");
+					m_hero_2->SetPlay("LOSS");
+					break;
+				}
+				if (num2 == 2) //both paper
+				{
+					m_hero_1->SetPlay("DRAW");
+					m_hero_2->SetPlay("DRAW");
+					break;
+				}
+				if (num2 == 3) //num1 paper, num2 scissors num2 wins
+				{
+					m_hero_1->SetLosses(1);
+					m_hero_2->SetWins(1);
+					m_hero_1->SetPlay("LOSS");
+					m_hero_2->SetPlay("WIN");
+					break;
+				}
+				break;
+		
+			case 3:
+				if (num2 == 1) //num1 scissors, num2 rock num2 wins
+				{
+					m_hero_1->SetLosses(1);
+					m_hero_2->SetWins(1);
+					m_hero_1->SetPlay("LOSS");
+					m_hero_2->SetPlay("WIN");
+					break;
+				}
+				if (num2 == 2) //num1 scissors, num2 paper, num1 wins
+				{
+					m_hero_1->SetWins(1);
+					m_hero_2->SetLosses(1);
+					m_hero_1->SetPlay("WIN");
+					m_hero_2->SetPlay("LOSS");
+					break;
+				}
+				if (num2 == 3) //both scissors
+				{
+					m_hero_1->SetPlay("DRAW");
+					m_hero_2->SetPlay("DRAW");
+					break;
+				}
+				break;
+		}
+	}
+	m_font->Write(m_renderer->GetRenderer(), m_hero_2->GetPlay().c_str(), SDL_Color{ 255,0,0 }, SDL_Point{ (int)p_2.x, (int)p_2.y + 60 });
+	m_font->Write(m_renderer->GetRenderer(), m_hero_1->GetPlay().c_str(), SDL_Color{ 255,0,0 }, SDL_Point{ (int)p_1.x, (int)p_1.y + 60 });
+}

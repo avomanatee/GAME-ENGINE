@@ -3,88 +3,110 @@
 #include "Keyboard.h"
 #include "SpriteSheet.h"
 #include "Hero.h"
+#include "AudioController.h"
+#include "SoundEffect.h"
+#include <random>
+IdleState HeroState::m_idle;
+RollState HeroState::m_roll;
+PaperState HeroState::m_paper;
+RockState HeroState::m_rock;
+ScissorState HeroState::m_scissors;
 
-StandingState HeroState::m_standing;
-DuckingState HeroState::m_ducking;
-JumpingState HeroState::m_jumping;
-DivingState HeroState::m_diving;
-
-void StandingState::HandleInput(Hero* _hero, SDL_Event _event)
+void IdleState::HandleInput(Hero* _hero, SDL_Event _event) 
 {
 	
-	if (InputController::Instance().KB()->KeyDown(_event, SDLK_B))
+	if (InputController::Instance().KB()->KeyUp(_event, SDLK_SPACE))
 	{
-		glm::vec2 v = glm::vec2(0, 100);
-		_hero->GetRigidBody()->SetBuoyancy(v);
-		v = { 0,600 };
-		_hero->GetRigidBody()->SetBuoyancyDecay(v);
-		_hero->SetState(HeroState::GetJumpingState());
+		_hero->SetState(HeroState::GetRollState());
+		_hero->SetPlay("Rolling..");
+		std::random_device rd; //cool way to generate ran num within range
+		std::mt19937 gen(rd());
+		std::uniform_int_distribution<> distr(1, 3);
+		_hero->SetRand(distr(gen)); 
+		cout << _hero->GetRand() << endl;
+		AudioController::Instance().Play(_hero->GetEffect());
 	}
-	else if (InputController::Instance().KB()->KeyDown(_event, SDLK_DOWN))
-	{
-		_hero->SetState(HeroState::GetDuckingState());
-	}
-
 }
 
-void StandingState::Update(Hero* _hero, float _deltaTime)
+void IdleState::Update(Hero* _hero, float _deltaTime)
 {
 	_hero->GetAnimations()->Update(ANIM_IDLE, _deltaTime, _hero->GetSrcRect());
+	_hero->SetPlay("Waiting to play.");
 }
 
-void DuckingState::HandleInput(Hero* _hero, SDL_Event _event)
+void RollState::HandleInput(Hero* _hero, SDL_Event _event)
 {
 
-	if (InputController::Instance().KB()->KeyUp(_event, SDLK_DOWN))
+	if (InputController::Instance().KB()->KeyUp(_event, SDLK_SPACE))
 	{
-		_hero->GetAnimations()->ResetCurrentClip(ANIM_CROUCH);
-		_hero->SetState(HeroState::GetStandingState());
+		_hero->GetAnimations()->ResetCurrentClip(ANIM_ROLL);
+		_hero->SetTag(false);
+
+		switch (_hero->GetRand())
+		{
+		case 1:
+			_hero->SetState(HeroState::GetRockState());
+			break;
+		case 2:
+			_hero->SetState(HeroState::GetPaperState());
+			break;
+		case 3:
+			_hero->SetState(HeroState::GetScissorState());
+			break;
+
+		default:
+			break;
+		}
+		AudioController::Instance().Play(_hero->GetGun());
 	}
 }
 
-void DuckingState::Update(Hero* _hero, float _deltaTime)
+void RollState::Update(Hero* _hero, float _deltaTime)
 {
-	_hero->GetAnimations()->Update(ANIM_CROUCH, _deltaTime, _hero->GetSrcRect());
+	_hero->GetAnimations()->Update(ANIM_ROLL, _deltaTime, _hero->GetSrcRect());
 }
 
-void JumpingState::HandleInput(Hero* _hero, SDL_Event _event)
+void RockState::HandleInput(Hero* _hero, SDL_Event _event)
 {
 
-	if (InputController::Instance().KB()->KeyUp(_event, SDLK_DOWN))
+	if (InputController::Instance().KB()->KeyUp(_event, SDLK_SPACE))
 	{
-		_hero->GetRigidBody()->SetRandomForce(glm::vec2{ 0, -100 });
-		_hero->GetAnimations()->ResetCurrentClip(ANIM_JUMP_UP_FALL);
-		_hero->SetState(HeroState::GetDivingState());
+		_hero->GetAnimations()->ResetCurrentClip(ANIM_ROCK);
+		_hero->SetState(HeroState::GetIdleState());
 	}
 }
 
-void JumpingState::Update(Hero* _hero, float _deltaTime)
+void RockState::Update(Hero* _hero, float _deltaTime)
 {
-	_hero->GetAnimations()->Update(ANIM_JUMP_UP_FALL, _deltaTime, _hero->GetSrcRect());
-	if (_hero->GetAnimations()->GetCurrentClip(ANIM_JUMP_UP_FALL) >= 40)
+	_hero->GetAnimations()->Update(ANIM_ROCK, _deltaTime, _hero->GetSrcRect());
+}
+
+void PaperState::HandleInput(Hero* _hero, SDL_Event _event)
+{
+
+	if (InputController::Instance().KB()->KeyUp(_event, SDLK_SPACE))
 	{
-		_hero->GetAnimations()->ResetCurrentClip(ANIM_JUMP_UP_FALL);
-		_hero->SetState(HeroState::GetStandingState());
+		_hero->GetAnimations()->ResetCurrentClip(ANIM_PAPER);
+		_hero->SetState(HeroState::GetIdleState());
 	}
 }
 
-void DivingState::HandleInput(Hero* _hero, SDL_Event _event)
+void PaperState::Update(Hero* _hero, float _deltaTime)
+{
+	_hero->GetAnimations()->Update(ANIM_PAPER, _deltaTime, _hero->GetSrcRect());
+}
+
+void ScissorState::HandleInput(Hero* _hero, SDL_Event _event)
 {
 
-	if (InputController::Instance().KB()->KeyUp(_event, SDLK_DOWN))
+	if (InputController::Instance().KB()->KeyUp(_event, SDLK_SPACE))
 	{
-		_hero->GetRigidBody()->SetRandomForce(glm::vec2{ 0, 0 });
-		_hero->GetAnimations()->ResetCurrentClip(ANIM_JUMP_UP_FALL);
-		_hero->SetState(HeroState::GetDivingState());
+		_hero->GetAnimations()->ResetCurrentClip(ANIM_SCISSORS);
+		_hero->SetState(HeroState::GetIdleState());
 	}
 }
 
-void DivingState::Update(Hero* _hero, float _deltaTime)
+void ScissorState::Update(Hero* _hero, float _deltaTime)
 {
-	_hero->GetAnimations()->Update(ANIM_JUMP_UP_FALL, _deltaTime, _hero->GetSrcRect());
-	if (_hero->GetAnimations()->GetCurrentClip(ANIM_JUMP_UP_FALL) >= 40)
-	{
-		_hero->GetAnimations()->ResetCurrentClip(ANIM_JUMP_UP_FALL);
-		_hero->SetState(HeroState::GetStandingState());
-	}
+	_hero->GetAnimations()->Update(ANIM_SCISSORS, _deltaTime, _hero->GetSrcRect());
 }

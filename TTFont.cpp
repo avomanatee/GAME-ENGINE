@@ -25,8 +25,8 @@ void TTFont::Write(SDL_Renderer* _renderer, const char* _text, SDL_Color _color,
 
 	SDL_Texture* texture;
 	texture = SDL_CreateTextureFromSurface(_renderer, surface);
-
 	SDL_FRect destRect{ _pos.x, _pos.y, surface->w, surface->h };
+
 	M_ASSERT(((SDL_RenderTextureRotated(_renderer, texture, nullptr, &destRect, 0,
 		nullptr, SDL_FLIP_NONE)) >= 0), "Could not render texture");
 

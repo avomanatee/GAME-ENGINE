@@ -142,22 +142,20 @@ void Renderer::RenderTexture(Texture* _texture, SDL_FRect* _rect)
 		nullptr, _rect, 0, nullptr, SDL_FLIP_VERTICAL) >= 0), "Could not render texture");
 }
 
-<<<<<<< Updated upstream
-void Renderer::RenderTexture(Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect)
-=======
+
 void Renderer::RenderTexture(Texture* _texture, SDL_FRect _srcRect, SDL_FRect _destRect, double _angle, SDL_FlipMode flip, int _alpha)
->>>>>>> Stashed changes
+
 {
 	SDL_Texture* tex = GetSDLTexture(_texture);
 	SDL_SetTextureAlphaMod(tex, _alpha);
 	_srcRect.y = _texture->GetImageInfo()->Height - _srcRect.y - _srcRect.h; //invert y axis for SDL coordinate system (top left is origin)
-<<<<<<< Updated upstream
+
 	M_ASSERT((SDL_RenderTextureRotated(m_renderer, GetSDLTexture(_texture),
 		&_srcRect, &_destRect, 0, nullptr, SDL_FLIP_VERTICAL) >= 0), "Could not render texture");
-=======
+
 	M_ASSERT((SDL_RenderTextureRotated(m_renderer, tex,
-		&_srcRect, &_destRect, _angle, nullptr, flip) >= 0), "Could not render texture");
->>>>>>> Stashed changes
+		&_srcRect, &_destRect, 0, nullptr, flip) >= 0), "Could not render texture");
+
 }
 
 void Renderer::RenderTexture(Texture* _texture, SDL_FRect* _srcRect, SDL_FRect _destRect, double _angle, SDL_FlipMode flip, int _alpha)
